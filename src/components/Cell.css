@@ -1,6 +1,4 @@
 .cell {
-  width: 60px;
-  height: 60px;
   background-color: #1e8b1e;
   border: 1px solid #065106;
   display: flex;
@@ -49,26 +47,4 @@
   0% { transform: scaleY(1); }
   50% { transform: scaleY(0.1); }
   100% { transform: scaleY(1); }
-}
-
-/* 響應式設計 */
-@media (max-width: 600px) {
-  .cell {
-    width: 40px;
-    height: 40px;
-  }
-}
-
-@media (max-width: 480px) {
-  .cell {
-    width: 35px;
-    height: 35px;
-  }
-}
-
-@media (max-width: 360px) {
-  .cell {
-    width: 30px;
-    height: 30px;
-  }
 }
