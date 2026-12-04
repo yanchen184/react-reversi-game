@@ -1,8 +1,6 @@
-import fs from 'fs';
-import { compile, gameUtilsPath, loadGameUtils } from '../testSupport/loadGameUtils';
+import * as game from '../utils/gameUtils';
 import { parseBoard, whitePasses } from '../testSupport/boards';
 
-const game = loadGameUtils();
 const { BLACK, WHITE } = game;
 const squares = (moves) => moves.map(({ row, col }) => 'ABCDEFGH'[col] + (row + 1)).sort();
 
@@ -63,9 +61,4 @@ test('RULE-6 雙方無子可下即結束，多子者勝，同數平手', () => {
   expect(end('BB.....W')).toEqual([true, BLACK]);
   expect(end('B.....WW')).toEqual([true, WHITE]);
   expect(end('B......W')).toEqual([true, 'tie']);
-});
-
-test('APP-G1 缺口：原始 gameUtils.js 無法編譯', () => {
-  const source = fs.readFileSync(gameUtilsPath, 'utf8');
-  expect(() => compile(source)).toThrow(/Binding 'eval' in strict mode/);
 });

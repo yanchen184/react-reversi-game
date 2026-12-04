@@ -1,7 +1,6 @@
-import { loadGameUtils } from '../testSupport/loadGameUtils';
+import * as game from '../utils/gameUtils';
 import { parseBoard } from '../testSupport/boards';
 
-const game = loadGameUtils();
 const { BLACK, WHITE } = game;
 const levels = {
   easy: game.getAIMoveEasy,

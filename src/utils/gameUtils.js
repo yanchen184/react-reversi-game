@@ -505,7 +505,7 @@ function minimax(board, depth, isMaximizing, alpha, beta, currentPlayer, aiColor
     let maxEval = -Infinity;
     for (const move of validMoves) {
       const newBoard = makeMove(board, move.row, move.col, currentPlayer);
-      const eval = minimax(
+      const score = minimax(
         newBoard, 
         depth - 1, 
         false, 
@@ -514,8 +514,8 @@ function minimax(board, depth, isMaximizing, alpha, beta, currentPlayer, aiColor
         getOpponentColor(currentPlayer), 
         aiColor
       );
-      maxEval = Math.max(maxEval, eval);
-      alpha = Math.max(alpha, eval);
+      maxEval = Math.max(maxEval, score);
+      alpha = Math.max(alpha, score);
       if (beta <= alpha) break; // Beta剪枝
     }
     return maxEval;
@@ -523,7 +523,7 @@ function minimax(board, depth, isMaximizing, alpha, beta, currentPlayer, aiColor
     let minEval = Infinity;
     for (const move of validMoves) {
       const newBoard = makeMove(board, move.row, move.col, currentPlayer);
-      const eval = minimax(
+      const score = minimax(
         newBoard, 
         depth - 1, 
         true, 
@@ -532,8 +532,8 @@ function minimax(board, depth, isMaximizing, alpha, beta, currentPlayer, aiColor
         getOpponentColor(currentPlayer), 
         aiColor
       );
-      minEval = Math.min(minEval, eval);
-      beta = Math.min(beta, eval);
+      minEval = Math.min(minEval, score);
+      beta = Math.min(beta, score);
       if (beta <= alpha) break; // Alpha剪枝
     }
     return minEval;
