@@ -49,9 +49,9 @@ git clone https://github.com/yanchen184/react-reversi-game.git
 cd react-reversi-game
 ```
 
-安裝依賴：
+安裝依賴（照 `package-lock.json` 的版本安裝）：
 ```
-npm install
+npm ci
 ```
 
 啟動開發服務器：
