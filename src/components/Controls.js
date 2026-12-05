@@ -50,7 +50,7 @@ const Controls = ({
         </button>
       </div>
       
-      {difficulty === 'hell' && (
+      {gameMode === 'ai' && difficulty === 'hell' && (
         <div className="hell-mode-warning">
           ⚠️ 地獄模式：使用Minimax算法和高級評估，非常強大！
         </div>

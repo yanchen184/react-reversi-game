@@ -1,3 +1,4 @@
+/* eslint-disable testing-library/no-node-access -- 棋盤格與計分沒有可存取的角色，只能用 DOM 查詢 */
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import Game from '../components/Game';
 import * as utils from '../utils/gameUtils';
@@ -11,7 +12,7 @@ const cell = (square) =>
   ];
 const play = (square) => fireEvent.click(cell(square));
 // 逐個毫秒推進，讓 React 在計時器之間重繪
-const wait = (ms) => {
+const advance = (ms) => {
   for (let i = 0; i < ms; i += 1) act(() => { jest.advanceTimersByTime(1); });
 };
 const counts = () =>
@@ -37,9 +38,9 @@ test('PLAY-1 預設為玩家執黑對中等電腦，電腦 0.5 秒後回手', ()
   expect(screen.getByText('單人對戰電腦 [中等]')).toBeInTheDocument();
   play('D3');
   expect(counts()).toEqual([4, 1]);
-  wait(499);
+  advance(499);
   expect(counts()).toEqual([4, 1]);
-  wait(1);
+  advance(1);
   expect(counts()).toEqual([3, 3]);
   expect(screen.getByText('輪到您落子（黑棋）')).toBeInTheDocument();
 });
@@ -70,7 +71,7 @@ test('PLAY-4 無子可下時 1 秒後自動輪到對方', () => {
   choose(0, 'pvp');
   play('C1');
   expect(screen.getByText('沒有可以落子的位置，輪到對方。')).toBeInTheDocument();
-  wait(1000);
+  advance(1000);
   expect(screen.getByText('輪到黑方落子')).toBeInTheDocument();
 });
 
@@ -80,7 +81,7 @@ test.each(['easy', 'medium', 'hard'])('PLAY-5 對 %s 電腦可玩到結算', (le
   for (let turn = 0; turn < 200 && !document.querySelector('.game-result'); turn += 1) {
     const move = document.querySelector('.valid-move');
     if (move) fireEvent.click(move);
-    wait(2500);
+    advance(2500);
   }
   expect(document.querySelector('.game-result')).toHaveTextContent('遊戲結束');
   const [black, white] = counts();
@@ -96,13 +97,13 @@ test.each(['medium', 'hell'])('PLAY-6 %s 電腦跳過後，玩家立刻落子仍
   const beforePass = counts();
   let passTime = 0;
   while (passTime < 3000 && String(counts()) === String(beforePass)) {
-    wait(1);
+    advance(1);
     passTime += 1;
     play('C4');
   }
   expect(passTime).toBe(1000);
   const afterPlayer = counts();
-  wait(5000);
+  advance(5000);
   expect(counts()).not.toEqual(afterPlayer);
   expect(screen.getByText('輪到您落子（黑棋）')).toBeInTheDocument();
 });
@@ -112,10 +113,10 @@ test('PLAY-7 雙人模式手動跳過後，對手快速落子，白方仍有自�
   render(<Game />);
   choose(0, 'pvp');
   play('C1');
-  wait(200);
+  advance(200);
   skip();
   play('C4');
-  wait(5000);
+  advance(5000);
   expect(screen.getByText('輪到白方落子')).toBeInTheDocument();
   expect(cell('C3')).toHaveClass('valid-move');
 });
@@ -123,12 +124,12 @@ test('PLAY-7 雙人模式手動跳過後，對手快速落子，白方仍有自�
 test('PLAY-8 玩家手動跳過後，電腦只下一手', () => {
   startFrom(blackPasses);
   render(<Game />);
-  wait(200);
+  advance(200);
   skip();
-  wait(500);
+  advance(500);
   expect(cell('C4').firstChild).toHaveClass('white');
   const afterComputer = counts();
-  wait(5000);
+  advance(5000);
   expect(counts()).toEqual(afterComputer);
   expect(screen.getByText('輪到您落子（黑棋）')).toBeInTheDocument();
 });
@@ -137,10 +138,10 @@ test('PLAY-9 等待跳過時重新開始，新局仍由黑方先手', () => {
   startFrom(blackPasses);
   render(<Game />);
   choose(0, 'pvp');
-  wait(200);
+  advance(200);
   startFrom(standardBoard);
   fireEvent.click(screen.getByText('重新開始'));
-  wait(5000);
+  advance(5000);
   expect(counts()).toEqual([2, 2]);
   expect(screen.getByText('輪到黑方落子')).toBeInTheDocument();
 });
@@ -148,15 +149,36 @@ test('PLAY-9 等待跳過時重新開始，新局仍由黑方先手', () => {
 test('PLAY-10 電腦思考時重新開始，新局不會多出電腦的棋', () => {
   render(<Game />);
   play('D3');
-  wait(200);
+  advance(200);
   fireEvent.click(screen.getByText('重新開始'));
-  wait(5000);
+  advance(5000);
   expect(counts()).toEqual([2, 2]);
 });
 
-test('PLAY-G5 缺口：從地獄難度切到雙人模式，仍顯示地獄警告', () => {
+test('PLAY-11 從地獄難度切到雙人模式，不再顯示地獄警告與樣式；切回電腦模式恢復', () => {
+  render(<Game />);
+  choose(1, 'hell');
+  expect(screen.getByText(/地獄模式：使用Minimax/)).toBeInTheDocument();
+  expect(document.querySelector('.game-mode-display')).toHaveClass('hell-mode');
+
+  choose(0, 'pvp');
+  expect(screen.queryByText(/地獄模式：使用Minimax/)).not.toBeInTheDocument();
+  expect(document.querySelector('.game-mode-display')).not.toHaveClass('hell-mode');
+  expect(document.querySelector('.game-mode-display')).toHaveTextContent('雙人對戰');
+
+  choose(0, 'ai');
+  expect(screen.getByText(/地獄模式：使用Minimax/)).toBeInTheDocument();
+  expect(screen.getByText('單人對戰電腦 [地獄級]')).toBeInTheDocument();
+});
+
+test('PLAY-12 雙人模式從地獄難度切過來後仍可輪流落子', () => {
   render(<Game />);
   choose(1, 'hell');
   choose(0, 'pvp');
-  expect(screen.getByText(/地獄模式：使用Minimax/)).toBeInTheDocument();
+  play('D3');
+  advance(2000);
+  expect(counts()).toEqual([4, 1]);
+  expect(screen.getByText('輪到白方落子')).toBeInTheDocument();
+  play('C3');
+  expect(counts()).toEqual([3, 3]);
 });

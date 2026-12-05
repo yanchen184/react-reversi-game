@@ -121,7 +121,7 @@ const GameInfo = ({
     }
     
     return (
-      <div className={`game-mode-display ${difficulty === 'hell' ? 'hell-mode' : ''}`}>
+      <div className={`game-mode-display ${gameMode === 'ai' && difficulty === 'hell' ? 'hell-mode' : ''}`}>
         {modeText}
       </div>
     );
