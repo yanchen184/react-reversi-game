@@ -87,7 +87,7 @@
 
 | 條件 | 證據 | 狀態 |
 |---|---|---|
-| PLAY-1～PLAY-12 | `src/__tests__/Game.test.js` | 通過 |
+| PLAY-1～PLAY-12 | `src/__tests__/Game.test.jsx` | 通過 |
 | 玩到結算、電腦跳過 | Chromium 手動驗證，1440px 兩局、375px 三局 | 通過；其中兩局電腦跳過 |
 | 版面 | Chromium 手動驗證 | 通過 |
 

@@ -13,7 +13,7 @@ const cell = (square) =>
 const play = (square) => fireEvent.click(cell(square));
 // 逐個毫秒推進，讓 React 在計時器之間重繪
 const advance = (ms) => {
-  for (let i = 0; i < ms; i += 1) act(() => { jest.advanceTimersByTime(1); });
+  for (let i = 0; i < ms; i += 1) act(() => { vi.advanceTimersByTime(1); });
 };
 const counts = () =>
   [...document.querySelectorAll('.player-count')].map((node) => Number(node.textContent));
@@ -23,14 +23,14 @@ const startFrom = (board) => utils.initializeBoard.mockImplementation(() => boar
 const skip = () => fireEvent.click(screen.getByText('無法落子，跳過回合'));
 
 beforeEach(() => {
-  jest.useFakeTimers();
-  jest.spyOn(utils, 'initializeBoard');
-  jest.spyOn(Math, 'random').mockReturnValue(0);
+  vi.useFakeTimers();
+  vi.spyOn(utils, 'initializeBoard');
+  vi.spyOn(Math, 'random').mockReturnValue(0);
   startFrom(standardBoard);
 });
 
 afterEach(() => {
-  jest.useRealTimers();
+  vi.useRealTimers();
 });
 
 test('PLAY-1 預設為玩家執黑對中等電腦，電腦 0.5 秒後回手', () => {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Board from './Board';
 import GameInfo from './GameInfo';
 import Controls from './Controls';

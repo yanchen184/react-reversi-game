@@ -1,10 +1,9 @@
-import React from 'react';
 import './App.css';
 import Game from './components/Game';
-import packageInfo from '../package.json';
+import { version } from '../package.json';
 
 // Get version from package.json
-const GAME_VERSION = `v${packageInfo.version}`;
+const GAME_VERSION = `v${version}`;
 
 function App() {
   return (

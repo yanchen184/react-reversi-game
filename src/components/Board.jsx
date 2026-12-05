@@ -1,4 +1,3 @@
-import React from 'react';
 import Cell from './Cell';
 import './Board.css';
 import { BOARD_SIZE } from '../utils/gameUtils';
@@ -29,7 +28,7 @@ const Board = ({ board, validMoves, onCellClick }) => {
       <>
         <div className="board-coordinates">
           <div className="board-coordinates-letters">
-            {letters.map((letter, i) => (
+            {letters.map((letter) => (
               <span key={letter}>{letter}</span>
             ))}
           </div>

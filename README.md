@@ -35,9 +35,10 @@
 
 ## 技術棧
 
-- React.js
-- JavaScript ES6+
-- HTML5/CSS3
+- React 18
+- Vite 8（開發與建置）
+- Vitest（單元測試）、Playwright（E2E）
+- ESLint 10
 - GitHub Actions (CI/CD)
 - GitHub Pages (部署)
 
@@ -49,7 +50,7 @@ git clone https://github.com/yanchen184/react-reversi-game.git
 cd react-reversi-game
 ```
 
-安裝依賴（照 `package-lock.json` 的版本安裝）：
+需要 Node 24。安裝依賴（照 `package-lock.json` 的版本安裝）：
 ```
 npm ci
 ```
@@ -59,9 +60,17 @@ npm ci
 npm start
 ```
 
-構建生產版本：
+構建生產版本（輸出到 `build/`）：
 ```
 npm run build
+```
+
+檢查與測試：
+```
+npm run lint
+npm test
+npx playwright install chromium
+npm run e2e
 ```
 
 部署到 GitHub Pages：

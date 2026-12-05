@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import './Cell.css';
 
 const Cell = ({ value, isValidMove, onClick }) => {
