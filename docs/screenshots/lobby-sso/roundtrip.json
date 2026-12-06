@@ -1,0 +1,123 @@
+{
+  "run": "mxcgpjrk",
+  "lobby": "http://localhost:8799",
+  "api": "http://localhost:8793",
+  "checks": {
+    "login": {
+      "lobbySession": "阿明",
+      "playerName": "阿明"
+    },
+    "reloadKeepsMatch": {
+      "matchId": "dd8287e2-3d7e-412f-afe1-6db6b1c2b914",
+      "moves": 2,
+      "same": true
+    },
+    "identity": {
+      "otherAccountMove": {
+        "status": 409,
+        "body": {
+          "error": "對局已不存在或已被取代"
+        }
+      },
+      "otherAccountResign": {
+        "status": 409,
+        "body": {
+          "error": "對局已不存在或已被取代"
+        }
+      },
+      "nameFromRequestIgnored": {
+        "id": "3e93015a-e384-4639-a92b-ace6cf31b394",
+        "name": "小美"
+      },
+      "ownerMatchUnchanged": true
+    },
+    "fullGame": {
+      "clickedMoves": 31,
+      "result": {
+        "winner": "black",
+        "outcome": "win",
+        "black": 40,
+        "white": 24,
+        "resigned": false
+      },
+      "stats": {
+        "played": 1,
+        "wins": 1,
+        "losses": 0,
+        "draws": 0
+      },
+      "moveAfterEnd": {
+        "status": 409,
+        "body": {
+          "error": "這局已經結束"
+        }
+      }
+    },
+    "resign": {
+      "stats": {
+        "played": 2,
+        "wins": 1,
+        "losses": 1,
+        "draws": 0
+      },
+      "result": {
+        "winner": "white",
+        "outcome": "loss",
+        "black": 2,
+        "white": 2,
+        "resigned": true
+      }
+    },
+    "badTickets": {
+      "missing": {
+        "status": 401,
+        "body": {
+          "error": "缺少大廳票證"
+        }
+      },
+      "garbage": {
+        "status": 401,
+        "body": {
+          "error": "票證格式錯誤"
+        }
+      },
+      "tamperedSignature": {
+        "status": 401,
+        "body": {
+          "error": "票證簽章無效"
+        }
+      },
+      "swappedAccount": {
+        "status": 401,
+        "body": {
+          "error": "票證簽章無效"
+        }
+      },
+      "otherGame": {
+        "status": 401,
+        "body": {
+          "error": "票證不是給這款遊戲的"
+        }
+      },
+      "unknownKey": {
+        "status": 401,
+        "body": {
+          "error": "找不到對應的大廳公鑰"
+        }
+      }
+    },
+    "uiBadTicket": {
+      "shown": "票證簽章無效",
+      "retrySignedIn": true
+    },
+    "logout": {
+      "session": {
+        "user": null
+      },
+      "ticketStatus": 401
+    },
+    "relogin": {
+      "stats": "戰績：2 局 1 勝 1 敗 0 和"
+    }
+  }
+}

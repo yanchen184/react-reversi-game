@@ -36,7 +36,15 @@ export default [
     },
   },
   {
-    files: ['*.config.js', 'e2e/**/*.js'],
+    files: ['*.config.js', 'e2e/**/*.js', 'tests/**/*.{js,mjs}', 'server/dev/**/*.mjs'],
     languageOptions: { globals: { ...globals.node } },
+  },
+  {
+    files: ['server/**/*.js'],
+    languageOptions: { globals: { ...globals.serviceworker, ...globals.node } },
+  },
+  {
+    files: ['server/**/*.test.js'],
+    languageOptions: { globals: { ...globals.serviceworker, ...globals.node, ...globals.vitest } },
   },
 ];
