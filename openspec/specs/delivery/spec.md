@@ -7,7 +7,7 @@
 ## Requirements
 
 ### Requirement: 部署條件
-`deploy.yml` SHALL 在 push 到 main 或手動觸發時建置，成功才發佈到 `gh-pages`。
+`deploy.yml` SHALL 在 push 到 main 或手動觸發時建置，成功才發佈到 `gh-pages`；權限只有 `contents: write`，同時只跑一個部署。
 
 #### Scenario: 只開 PR（設定檔檢查）
 - **WHEN** 開 PR 但沒有合併
@@ -35,7 +35,7 @@ repo SHALL 提交 `package-lock.json`，每個套件都有 `resolved` 與 `integ
 - **THEN** 三個圖示都回 200 並能解碼，console 沒有 404
 
 ### Requirement: PR CI
-`.github/workflows/ci.yml` SHALL 在每個 pull request 以 Node 24 依序執行 `npm ci`、確認鎖檔未變、`npm audit --audit-level=high`、`npm run lint`、`npm test`、`npm run build`、安裝 Playwright Chromium、`npm run e2e`（桌機 1440×900 與手機 375×667 各跑完整對局），任一步失敗即失敗；不部署，權限只有 `contents: read`。
+`.github/workflows/ci.yml` SHALL 在每個 pull request 以 Node 24 依序執行 `npm ci`、確認鎖檔未變、`npm audit --audit-level=high`、`npm run lint`、`npm test`、`npm run build`、安裝 Playwright Chromium、Firefox、WebKit、`npm run e2e`（Chromium、Firefox、WebKit 桌機 1440×900，Chromium 手機 375×667，WebKit 手機 320×568，各跑完整對局，每個盤面都對照規則函式），任一步失敗即失敗；不部署，權限只有 `contents: read`。
 
 #### Scenario: 開 PR（CI 檢查）
 - **WHEN** 開 PR 或推新 commit 到 PR 分支
@@ -57,6 +57,6 @@ repo SHALL 提交 `package-lock.json`，每個套件都有 `resolved` 與 `integ
 | 依賴弱點 | `npm audit`，2026-12-06 | 換掉 CRA 後 56 → 0 |
 | 建置 | Node 24，`vite build` | 通過 |
 | 網站圖示 | Playwright E2E-1 讀取建置結果 | 通過 |
-| 部署條件 | `.github/workflows/deploy.yml` | 只讀設定，未觸發 |
+| 部署條件 | `.github/workflows/deploy.yml` | 只讀設定，未觸發；repo 為私有、GitHub Pages 未啟用（API 回 404） |
 
 - GitHub Actions 上的部署沒有實際跑過。

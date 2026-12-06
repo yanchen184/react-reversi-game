@@ -45,10 +45,10 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox webkit
 
-      - name: E2E (desktop and mobile)
+      - name: E2E (Chromium, Firefox, WebKit; desktop and mobile)
         run: npm run e2e
 
       - name: Upload Playwright report

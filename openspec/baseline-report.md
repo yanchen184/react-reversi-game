@@ -52,8 +52,8 @@
 | `npm run lint`（ESLint 10，`--max-warnings=0`） | ✅ 沒有錯誤與警告 |
 | `npm test`（Vitest） | ✅ 3 個檔案、31 條通過 |
 | `npm run build`（Vite） | ✅ 輸出到 `build/`，資源路徑以 `/react-reversi-game/` 開頭 |
-| `npm run e2e`（Playwright Chromium，桌機 1440×900、手機 375×667） | ✅ 10 條通過：初始盤面與圖示 200、對中等與困難電腦玩到結算、雙人玩到結算、地獄提示只在對電腦時顯示，沒有頁面錯誤與橫向捲動 |
-| 同一套 E2E 跑 CRA 版建置結果（`f5d289e`） | ✅ 10 條通過，兩版行為一致 |
+| `npm run e2e`（Playwright：Chromium、Firefox、WebKit 桌機 1440×900，Chromium 手機 375×667，WebKit 手機 320×568） | ✅ 25 條通過：初始盤面與圖示 200、對中等與困難電腦玩到結算、雙人玩到結算、地獄提示只在對電腦時顯示，沒有頁面錯誤與橫向捲動；觸控裝置用點觸落子；每個盤面的提示等於合法步、子數正確、盤面變化可由合法落子或跳過得到，結算時雙方都無步可下且勝方正確 |
+| 同一套 E2E（當時 10 條、僅 Chromium）跑 CRA 版建置結果（`f5d289e`） | ✅ 10 條通過，兩版行為一致 |
 | GitHub Actions PR CI | 見 PR #1 的 checks |
 
 換成 Vite 前已驗（CRA 版）：1440～320px 座標對齊沒有橫向捲動；電腦跳過回合 5 局中遇到 2 次，都正常接續到結算。
@@ -114,12 +114,12 @@ npx -y @fission-ai/openspec@2.3.0 validate --specs --strict --no-interactive
 ## 未驗
 
 - GitHub Actions 上的部署；PR CI 的結果見 PR #1 的 checks。
-- Chromium 以外的瀏覽器與實體手機；手機只用 Chromium 手機模擬（375×667、觸控、3 倍像素）驗過。
+- 實體手機；手機只用 Playwright 模擬（Chromium 375×667、WebKit iPhone SE 320×568，觸控）驗過。Playwright 的 WebKit 不等於 Safari。
 - Vite 版沒有在 Node 22 以下跑過；CI 與部署都固定 Node 24。
 - 遊戲入口站是否連到本遊戲；本機沒有該專案。
 - 各份 spec 列為「讀碼得出、未實測」的項目。
 
 ## 待決
 
-1. 是否合併並重新上線；私有 repo 能否使用 GitHub Pages 需先確認。
+1. 是否合併並重新上線。repo 為私有，GitHub Pages 未啟用（`gh api repos/yanchen184/react-reversi-game/pages` 回 404）；私有 repo 使用 Pages 需付費方案，否則要改公開或換託管。合併後 `deploy.yml` 會推到 `gh-pages`，但網站要啟用 Pages 才會出現。
 2. 地獄模式是否納入正式版。

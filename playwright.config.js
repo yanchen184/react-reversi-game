@@ -14,6 +14,8 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    { name: 'desktop-firefox', use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 900 } } },
+    { name: 'desktop-webkit', use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } } },
     {
       name: 'mobile',
       use: {
@@ -22,6 +24,7 @@ export default defineConfig({
         deviceScaleFactor: 3,
       },
     },
+    { name: 'mobile-webkit', use: { ...devices['iPhone SE'] } },
   ],
   webServer: {
     command: `npx vite preview --port 4173 --strictPort --outDir "${outDir}"`,
