@@ -20,6 +20,7 @@ reversi.yanchen.app 遊戲頁 ──Bearer 票證──▶ 同一個 Worker 的 
 | `server/wrangler.toml` | Worker `reversi`、custom domain `reversi.yanchen.app`、assets 目錄 `build-worker/` |
 | `.env.worker` | `--mode worker` 建置用的 `VITE_REVERSI_API` |
 | `tests/lobby/` | 大廳原始碼（wrangler dev）＋Worker（wrangler dev）端對端實測 |
+| `tests/prod/` | 正式站驗收（game.yanchen.app → reversi.yanchen.app） |
 
 ## API
 
@@ -59,6 +60,21 @@ reversi.yanchen.app 遊戲頁 ──Bearer 票證──▶ 同一個 Worker 的 
 4. `LOBBY_DIR=<game-lobby 目錄> npm run test:lobby`
 
 會以 wrangler dev 啟動大廳（18799）、黑白棋 Worker（18793）、Vite（14174），桌機與手機各一輪，截圖與 `roundtrip.json` 寫到 `docs/screenshots/lobby-sso/<desktop|mobile>/`（`SCREENSHOT_DIR` 可改）。
+
+## 正式站驗收
+
+需要一個已存在的正式大廳帳號（大廳沒有刪帳號 API，驗收帳號會留著）。
+
+```bash
+PROD_EMAIL=<email> PROD_PASSWORD=<密碼> SCREENSHOT_DIR=docs/screenshots/prod npm run test:prod
+```
+
+| 變數 | 說明 |
+|---|---|
+| `PROD_EMAIL`、`PROD_PASSWORD` | 從大廳登入畫面登入用的帳號 |
+| `PROD_NAME` | 預期的大廳暱稱，預設 `黑白棋驗收` |
+| `ENTRY` | `card`（預設）點大廳卡片；`direct` 直接開遊戲網址 |
+| `SCREENSHOT_DIR` | 截圖與 `acceptance.json` 輸出位置，底下分 `desktop`、`mobile` |
 
 ## 已知限制
 

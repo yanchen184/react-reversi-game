@@ -92,8 +92,8 @@
 - **THEN** 只有本機對戰
 
 #### Scenario: 正式網站（PROD-UI）
-- **WHEN** 從 https://game.yanchen.app 登入後點黑白棋卡片，切到「大廳帳號對戰」
-- **THEN** 顯示大廳暱稱，可下完一局並記入戰績，登出後回到未登入
+- **WHEN** 從 https://game.yanchen.app 登入後點黑白棋卡片，開啟 https://reversi.yanchen.app/
+- **THEN** 直接是「大廳帳號對戰」並顯示大廳暱稱（唯讀），可下完一局並記入戰績；遊戲內登出後大廳 `/api/session` 的 user 為 null，大廳首頁回到未登入
 
 ## Evidence and limits
 
@@ -104,6 +104,7 @@
 | 地獄難度耗時 | `roundtrip.json` 的 `hellInWorker`（wrangler dev 本機 workerd） | 29 步，中位數 50 ms、最長 162 ms（含網路與驗票）；Cloudflare 上的 CPU 時間未量測 |
 | Worker 打包 | `npx wrangler deploy --config server/wrangler.toml --dry-run` | 通過 |
 | 未設定服務端時不變 | `npm run e2e` | 25 項通過 |
+| PROD-UI 正式網站 | `npm run test:prod`（`tests/prod/`，桌機 1440、手機 390，`ENTRY=card`），截圖與 `acceptance.json` 在 `docs/screenshots/prod/<desktop\|mobile>/` | 2026-12-08 正式站通過：大廳 game-lobby `0d95ae9`（卡片 live）、Worker `reversi` 版本 `9c41b12d`（`d8690ad`）；easy 難度 31 步，每步回應中位數 231 ms（桌機）、252 ms（手機） |
 
 - 過期票證只有單元測試。
 - `test:lobby` 需要 game-lobby 原始碼（`LOBBY_DIR`），不在 PR CI 內。

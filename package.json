@@ -17,6 +17,7 @@
     "lint": "eslint --max-warnings=0 .",
     "e2e": "playwright test",
     "test:lobby": "playwright test --config tests/lobby/playwright.config.js",
+    "test:prod": "playwright test --config tests/prod/playwright.config.js",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d build",
     "build:worker": "vite build --mode worker",
