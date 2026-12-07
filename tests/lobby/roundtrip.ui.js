@@ -39,7 +39,7 @@ async function registerOnLobby(page, user, shotName) {
 }
 
 async function openLobbyMode(page) {
-  await page.goto(`${GAME_BASE}#lobby`);
+  await page.goto(GAME_BASE);
   await expect(panel(page)).not.toHaveAttribute('data-status', 'loading');
 }
 
@@ -127,16 +127,22 @@ test('LOBBY-UI 黑白棋大廳帳號：登入、完整對局、身分權限、�
   const contextA = await browser.newContext({ viewport, isMobile, hasTouch });
   const page = await contextA.newPage();
 
-  // 1. 未登入 → 大廳註冊 → 回到大廳帳號對戰
+  // 1. 網站根目錄（大廳卡片的連結）預設大廳帳號對戰；本機對戰記在 #local
   await page.goto('');
-  await shot(page, '01-local-mode-default');
+  await expect(panel(page)).toHaveAttribute('data-status', 'signed-out');
+  await page.getByTestId('mode-local').click();
+  await expect(page).toHaveURL(/#local$/);
+  await page.reload();
+  await expect(page.getByTestId('mode-local')).toHaveAttribute('aria-pressed', 'true');
+  await shot(page, '01-local-mode');
   await page.getByTestId('mode-lobby').click();
   await expect(panel(page)).toHaveAttribute('data-status', 'signed-out');
-  await expect(page).toHaveURL(/#lobby$/);
+  expect(new URL(page.url()).hash).toBe('');
   await shot(page, '02-lobby-signed-out');
+  // 未登入 → 大廳註冊 → 回到大廳帳號對戰
   await page.getByTestId('lobby-login-button').click();
   await registerOnLobby(page, ming, '03-lobby-register');
-  checks.returnTarget = { requested: `${GAME_BASE}#lobby`, landed: page.url(), lobbyHome: page.url() === `${LOBBY_ORIGIN}/` };
+  checks.returnTarget = { requested: GAME_BASE, landed: page.url(), lobbyHome: page.url() === `${LOBBY_ORIGIN}/` };
   expect(checks.returnTarget.lobbyHome).toBe(true);
   await openLobbyMode(page);
   await expect(panel(page)).toHaveAttribute('data-status', 'signed-in');
@@ -168,7 +174,7 @@ test('LOBBY-UI 黑白棋大廳帳號：登入、完整對局、身分權限、�
   // 3. 身分權限：另一個大廳帳號拿阿明的對局 id 下棋、認輸都被拒，阿明的對局不變
   const contextB = await browser.newContext({ viewport, isMobile, hasTouch });
   const pageB = await contextB.newPage();
-  await pageB.goto(`${GAME_BASE}#lobby`);
+  await pageB.goto(GAME_BASE);
   await expect(panel(pageB)).toHaveAttribute('data-status', 'signed-out');
   await pageB.getByTestId('lobby-login-button').click();
   await registerOnLobby(pageB, mei);

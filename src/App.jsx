@@ -10,11 +10,11 @@ const GAME_VERSION = `v${version}`;
 
 function App() {
   const lobbyEnabled = REVERSI_API !== '';
-  // 模式記在網址 #lobby，從大廳登入頁回來時仍停在大廳帳號對戰
-  const [mode, setModeState] = useState(() => (lobbyEnabled && window.location.hash === '#lobby' ? 'lobby' : 'local'));
+  // 大廳帳號版預設大廳帳號對戰（大廳卡片連到網站根目錄）；本機對戰記在網址 #local
+  const [mode, setModeState] = useState(() => (lobbyEnabled && window.location.hash !== '#local' ? 'lobby' : 'local'));
   const setMode = (next) => {
     setModeState(next);
-    window.history.replaceState(null, '', next === 'lobby' ? '#lobby' : window.location.pathname + window.location.search);
+    window.history.replaceState(null, '', next === 'local' ? '#local' : window.location.pathname + window.location.search);
   };
 
   return (
@@ -26,7 +26,7 @@ function App() {
       
       {lobbyEnabled && (
         <nav className="mode-tabs" aria-label="遊戲模式">
-          <button type="button" className={mode === 'local' ? 'active' : ''} aria-pressed={mode === 'local'} onClick={() => setMode('local')}>
+          <button type="button" data-testid="mode-local" className={mode === 'local' ? 'active' : ''} aria-pressed={mode === 'local'} onClick={() => setMode('local')}>
             本機對戰
           </button>
           <button type="button" data-testid="mode-lobby" className={mode === 'lobby' ? 'active' : ''} aria-pressed={mode === 'lobby'} onClick={() => setMode('lobby')}>
