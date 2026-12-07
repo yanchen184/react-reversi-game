@@ -64,3 +64,24 @@
     padding: 10px;
   }
 }
+.mode-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.mode-tabs button {
+  padding: 8px 18px;
+  border: 1px solid #999;
+  border-radius: 999px;
+  background: #fff;
+  color: #333;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.mode-tabs button.active {
+  border-color: #333;
+  background: #333;
+  color: #fff;
+}
