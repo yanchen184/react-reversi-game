@@ -3,8 +3,8 @@
 用遊戲王大廳帳號登入，對電腦的對局與戰績存在服務端，跟著帳號走。
 
 ```
-遊戲頁 ──SDK（cookie）──▶ 大廳 /api/ticket?aud=reversi ──▶ ES256 票證
-遊戲頁 ──Bearer 票證──▶ reversi-api Worker ──驗票（大廳 JWKS）──▶ 帳號專屬 Durable Object
+reversi.yanchen.app 遊戲頁 ──SDK（.yanchen.app cookie）──▶ game.yanchen.app /api/ticket?aud=reversi ──▶ ES256 票證（含 jti）
+reversi.yanchen.app 遊戲頁 ──Bearer 票證──▶ 同一個 Worker 的 /api/* ──驗票（大廳 JWKS）＋jti 只用一次──▶ 帳號專屬 Durable Object
 ```
 
 ## 東西放哪
@@ -13,12 +13,13 @@
 |---|---|
 | `src/lobby/lobbyClient.js` | 載入大廳 SDK、每次呼叫取新票證 |
 | `src/components/LobbyMatch.jsx` | 大廳帳號對戰畫面 |
-| `server/src/lobbyTicket.js` | 驗票（簽章、iss、aud、exp、JWKS 快取） |
+| `server/src/lobbyTicket.js` | 驗票（簽章、iss、aud、exp、jti、JWKS 快取） |
 | `server/src/match.js` | 對局規則、電腦應手、戰績 |
-| `server/src/api.js` | API 路由、CORS、錯誤回應 |
-| `server/src/worker.js` | Worker 入口與 `PlayerStore` Durable Object |
-| `server/dev/localServer.mjs` | 本機服務端（同一套程式，資料在記憶體） |
-| `tests/lobby/` | 測試大廳＋端對端實測 |
+| `server/src/api.js` | API 路由、CORS、jti 一次性消耗、錯誤回應 |
+| `server/src/worker.js` | Worker 入口（靜態檔＋`/api/*`）與 `PlayerStore` Durable Object |
+| `server/wrangler.toml` | Worker `reversi`、custom domain `reversi.yanchen.app`、assets 目錄 `build-worker/` |
+| `.env.worker` | `--mode worker` 建置用的 `VITE_REVERSI_API` |
+| `tests/lobby/` | 大廳原始碼（wrangler dev）＋Worker（wrangler dev）端對端實測 |
 
 ## API
 
@@ -29,36 +30,38 @@
 | `POST /api/matches/current/moves` | `{matchId, row, col}` | 同上 |
 | `POST /api/matches/current/resign` | `{matchId}` | 同上 |
 
-錯誤：401 票證問題、403 來源不在白名單、409 對局已結束或不是目前對局、400 輸入錯誤、413 內容超過 1024 bytes。
+錯誤：401 票證問題（含同一張票證第二次使用「票證已使用過」）、403 來源不在白名單、409 對局已結束或不是目前對局、400 輸入錯誤、413 內容超過 1024 bytes。
 
 ## 設定對照
 
-| 設定 | 位置 | 本機實測值 |
+| 設定 | 位置 | 正式值 | 本機實測值 |
+|---|---|---|---|
+| `VITE_LOBBY_ORIGIN` | 前端建置環境變數，預設 `https://game.yanchen.app` | 預設 | `http://localhost:18799` |
+| `VITE_REVERSI_API` | `.env.worker`；空值時不顯示大廳分頁 | `https://reversi.yanchen.app` | `http://localhost:18793` |
+| `LOBBY_ORIGIN` | `server/wrangler.toml` vars | `https://game.yanchen.app` | `--var` |
+| `ALLOWED_ORIGINS` | `server/wrangler.toml` vars，逗號分隔 | `https://reversi.yanchen.app` | `--var`，`http://localhost:14174` |
+| 大廳登記 | game-lobby `src/games.json` 的 `reversi` | `url`、`origins` 為 `https://reversi.yanchen.app` | 大廳本機 localhost 不檢查 |
+
+## 部署
+
+| 部分 | 網址 | 方式 |
 |---|---|---|
-| `VITE_LOBBY_ORIGIN` | 前端建置環境變數，預設 `https://game.yanchen.app` | `http://localhost:8799` |
-| `VITE_REVERSI_API` | 前端建置環境變數；空值時不顯示大廳分頁 | `http://localhost:8793` |
-| `LOBBY_ORIGIN` | `server/wrangler.toml` vars | 命令列參數 |
-| `ALLOWED_ORIGINS` | `server/wrangler.toml` vars，逗號分隔 | `http://localhost:4174` |
+| 大廳帳號版（前端＋API＋Durable Object） | https://reversi.yanchen.app/ | 本機 `npm run deploy:worker`（需 `wrangler login`） |
+| 本機對戰版 | https://yanchen184.github.io/react-reversi-game/ | push 到 main 時 `deploy.yml` 發佈到 `gh-pages` |
+
+`deploy:worker` 先以 `vite build --mode worker` 建置到 `build-worker/`（根路徑），再 `wrangler deploy --config server/wrangler.toml`。repo 沒有 Cloudflare secrets，Worker 不在 GitHub Actions 部署。
 
 ## 本機實測
 
 1. `npm ci`
 2. `npx playwright install chromium`
-3. `npm run test:lobby`（需要 `C:/Users/user/workspace/game-lobby/public`，或以 `LOBBY_PUBLIC` 指定）
+3. game-lobby 原始碼目錄先 `npm ci`
+4. `LOBBY_DIR=<game-lobby 目錄> npm run test:lobby`
 
-會啟動測試大廳（8799）、本機服務端（8793）、Vite（4174），截圖與 `roundtrip.json` 寫到 `docs/screenshots/lobby-sso/`。
+會以 wrangler dev 啟動大廳（18799）、黑白棋 Worker（18793）、Vite（14174），桌機與手機各一輪，截圖與 `roundtrip.json` 寫到 `docs/screenshots/lobby-sso/<desktop|mobile>/`（`SCREENSHOT_DIR` 可改）。
 
-## 部署缺口
+## 已知限制
 
-- Worker 與 Durable Object 未部署；只跑過 `wrangler deploy --dry-run`。
-- 遊戲目前在 GitHub Pages（`yanchen184.github.io`），讀不到 `game.yanchen.app` 的 cookie；要放到 `*.yanchen.app` 底下，並把該網址加進 `ALLOWED_ORIGINS`。
-- 正式前端建置要設定 `VITE_REVERSI_API`。
-- 大廳的遊戲清單要加入 `reversi`，`/api/ticket?aud=reversi` 才會簽發。
 - 地獄難度在 Worker 內計算，未量測是否在 CPU 上限內。
-- 票證是 5 分鐘的無狀態票證：登出後已簽出的票證到期前仍可用。
-
-## 未驗
-
-- 真大廳與 Cloudflare 環境。
-- 過期票證只有單元測試。
+- 票證 5 分鐘有效、只能用一次；登出後尚未使用的票證到期前仍可用。
 - `test:lobby` 不在 PR CI。

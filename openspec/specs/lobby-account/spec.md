@@ -25,7 +25,7 @@
 - **THEN** 顯示大廳暱稱、唯讀，戰績為 0 局
 
 ### Requirement: 服務端驗票
-服務端 SHALL 對每個請求驗證大廳 ES256 票證：簽章符合大廳 JWKS、`iss` 為大廳網址、`aud` 為 `reversi`、未過期；不符回 401 與原因。帳號與名稱 SHALL 只取自票證。
+服務端 SHALL 對每個請求驗證大廳 ES256 票證：簽章符合大廳 JWKS、`iss` 為大廳網址、`aud` 為 `reversi`、未過期、帶 `jti`；不符回 401 與原因。每張票證 SHALL 只能用一次：同一帳號的同一 `jti` 第二次使用回 401「票證已使用過」，紀錄保留到票證到期。帳號與名稱 SHALL 只取自票證。
 
 #### Scenario: 錯票（LOBBY-UI、lobbyTicket.test.js）
 - **WHEN** 缺票、亂碼、改簽章、改帳號、別款遊戲的票或未知金鑰
@@ -34,6 +34,10 @@
 #### Scenario: 過期票證（lobbyTicket.test.js）
 - **WHEN** 票證 `exp` 早於現在
 - **THEN** 回「票證已過期」
+
+#### Scenario: 重複使用票證（api.test.js）
+- **WHEN** 同一張票證送第二次
+- **THEN** 回 401「票證已使用過」；驗票失敗或來源被擋的請求不消耗票證
 
 #### Scenario: 請求帶名稱（api.test.js、LOBBY-UI）
 - **WHEN** 請求內容帶別的 `name` 或 `id`
@@ -73,24 +77,29 @@
 - **THEN** 顯示未登入，`/api/ticket` 回 401
 
 ### Requirement: 跨來源限制
-服務端 SHALL 只接受 `ALLOWED_ORIGINS` 列出的來源，其他來源回 403。目前服務端未部署、正式前端未設定 `VITE_REVERSI_API`，GitHub Pages 上的遊戲只有本機對戰；大廳 cookie 只在 `*.yanchen.app` 送出。
+服務端 SHALL 只接受 `ALLOWED_ORIGINS` 列出的來源，其他來源回 403。大廳帳號版部署在 `https://reversi.yanchen.app`（Worker `reversi` 同時提供靜態檔與 `/api/*`，`ALLOWED_ORIGINS` 為該網址）；GitHub Pages 版建置時不帶 `VITE_REVERSI_API`，只有本機對戰，因為大廳 cookie 只在 `*.yanchen.app` 送出。
 
 #### Scenario: 不在白名單的來源（api.test.js）
 - **WHEN** 請求的 `Origin` 不在 `ALLOWED_ORIGINS`
 - **THEN** 回 403
 
-#### Scenario: 正式網站（設定檔檢查）
+#### Scenario: GitHub Pages（設定檔檢查）
 - **WHEN** 開啟 GitHub Pages 上的遊戲
 - **THEN** 只有本機對戰
+
+#### Scenario: 正式網站（PROD-UI）
+- **WHEN** 從 https://game.yanchen.app 登入後點黑白棋卡片，切到「大廳帳號對戰」
+- **THEN** 顯示大廳暱稱，可下完一局並記入戰績，登出後回到未登入
 
 ## Evidence and limits
 
 | 條件 | 證據 | 狀態 |
 |---|---|---|
 | 驗票、對局、帳號隔離、轉送 | `server/test/*.test.js`，`npm test` | 通過 |
-| LOBBY-UI 登入、完整對局、身分權限、錯票、登出 | `npm run test:lobby`，截圖與 `roundtrip.json` 在 `docs/screenshots/lobby-sso/` | 本機通過，測試大廳（`tests/lobby/fakeLobby.mjs`）＋ `server/dev/localServer.mjs` |
-| Worker 打包 | `npx wrangler@4 deploy --dry-run` | 通過，未部署 |
+| LOBBY-UI 登入、完整對局、身分權限、錯票、重複票證、登出 | `npm run test:lobby`（桌機 1280、手機 390），截圖與 `roundtrip.json` 在 `docs/screenshots/lobby-sso/<desktop\|mobile>/` | 2026-12-07 本機通過：game-lobby `ad2d1fa` 原始碼與本 Worker 都以 wrangler dev 執行 |
+| 地獄難度耗時 | `roundtrip.json` 的 `hellInWorker`（wrangler dev 本機 workerd） | 29 步，中位數 72 ms、最長 271 ms（含網路與驗票）；Cloudflare 上的 CPU 時間未量測 |
+| Worker 打包 | `npx wrangler deploy --config server/wrangler.toml --dry-run` | 通過 |
 | 未設定服務端時不變 | `npm run e2e` | 25 項通過 |
 
-- 未實測：真大廳（game.yanchen.app）、Cloudflare 上的 Worker 與 Durable Object、地獄難度在 Worker CPU 上限內的耗時、過期票證的端對端情境（只有單元測試）。
-- `test:lobby` 需要 game-lobby 的 `public/`，不在 PR CI 內。
+- 過期票證只有單元測試。
+- `test:lobby` 需要 game-lobby 原始碼（`LOBBY_DIR`），不在 PR CI 內。

@@ -1,14 +1,31 @@
 {
-  "run": "mxcgpjrk",
-  "lobby": "http://localhost:8799",
-  "api": "http://localhost:8793",
+  "run": "mxdg0q4c-mobile",
+  "project": "mobile",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "lobby": {
+    "origin": "http://localhost:18799",
+    "source": "game-lobby（wrangler dev）",
+    "commit": "ad2d1fa77020b15f1587f02e41aeaa2f62c9e449"
+  },
+  "api": {
+    "origin": "http://localhost:18793",
+    "source": "server/（wrangler dev，Worker＋Durable Object）"
+  },
   "checks": {
+    "returnTarget": {
+      "requested": "http://localhost:14174/react-reversi-game/#lobby",
+      "landed": "http://localhost:18799/",
+      "lobbyHome": true
+    },
     "login": {
       "lobbySession": "阿明",
       "playerName": "阿明"
     },
     "reloadKeepsMatch": {
-      "matchId": "dd8287e2-3d7e-412f-afe1-6db6b1c2b914",
+      "matchId": "e07e8057-6366-4836-a106-ac44f499d9f1",
       "moves": 2,
       "same": true
     },
@@ -26,24 +43,30 @@
         }
       },
       "nameFromRequestIgnored": {
-        "id": "3e93015a-e384-4639-a92b-ace6cf31b394",
+        "id": "626dada8-b80a-4c92-8b0a-a0cde3953847",
         "name": "小美"
       },
       "ownerMatchUnchanged": true
     },
     "fullGame": {
       "clickedMoves": 31,
+      "moveResponse": {
+        "count": 30,
+        "minMs": 77,
+        "medianMs": 129,
+        "maxMs": 225
+      },
       "result": {
-        "winner": "black",
-        "outcome": "win",
-        "black": 40,
-        "white": 24,
+        "winner": "white",
+        "outcome": "loss",
+        "black": 29,
+        "white": 35,
         "resigned": false
       },
       "stats": {
         "played": 1,
-        "wins": 1,
-        "losses": 0,
+        "wins": 0,
+        "losses": 1,
         "draws": 0
       },
       "moveAfterEnd": {
@@ -51,13 +74,14 @@
         "body": {
           "error": "這局已經結束"
         }
-      }
+      },
+      "noHorizontalScroll": true
     },
     "resign": {
       "stats": {
         "played": 2,
-        "wins": 1,
-        "losses": 1,
+        "wins": 0,
+        "losses": 2,
         "draws": 0
       },
       "result": {
@@ -104,6 +128,12 @@
         "body": {
           "error": "找不到對應的大廳公鑰"
         }
+      },
+      "replayed": {
+        "status": 401,
+        "body": {
+          "error": "票證已使用過"
+        }
       }
     },
     "uiBadTicket": {
@@ -117,7 +147,7 @@
       "ticketStatus": 401
     },
     "relogin": {
-      "stats": "戰績：2 局 1 勝 1 敗 0 和"
+      "stats": "戰績：2 局 0 勝 2 敗 0 和"
     }
   }
 }

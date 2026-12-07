@@ -12,7 +12,18 @@ const rejects = (ticket, message, extra = {}) =>
 
 describe('verifyTicket', () => {
   it('有效票證回傳大廳帳號與暱稱', async () => {
-    await expect(verifyTicket(await signer.sign(claims()), options)).resolves.toEqual({ id: 'user-a', name: '阿明' });
+    await expect(verifyTicket(await signer.sign(claims()), options)).resolves.toMatchObject({ id: 'user-a', name: '阿明' });
+  });
+
+  it('回傳票證的 jti 與 exp，供一次性消耗', async () => {
+    const payload = claims({ jti: 'ticket-1' });
+    await expect(verifyTicket(await signer.sign(payload), options)).resolves.toEqual({ id: 'user-a', name: '阿明', jti: 'ticket-1', exp: payload.exp });
+  });
+
+  it('缺少或格式不符的 jti 都拒絕', async () => {
+    await rejects(await signer.sign(claims({ jti: undefined })), '票證缺少 jti');
+    await rejects(await signer.sign(claims({ jti: 'a'.repeat(129) })), '票證缺少 jti');
+    await rejects(await signer.sign(claims({ jti: 'has space' })), '票證缺少 jti');
   });
 
   it('格式錯誤、缺票都拒絕', async () => {
@@ -50,7 +61,7 @@ describe('verifyTicket', () => {
 
   it('暱稱依字元截到 20 字，空白暱稱用預設名稱', async () => {
     expect(lobbyPlayerName('😀'.repeat(25))).toBe('😀'.repeat(20));
-    await expect(verifyTicket(await signer.sign(claims({ name: '  ' })), options)).resolves.toEqual({ id: 'user-a', name: '大廳玩家' });
+    await expect(verifyTicket(await signer.sign(claims({ name: '  ' })), options)).resolves.toMatchObject({ id: 'user-a', name: '大廳玩家' });
   });
 });
 
@@ -79,6 +90,6 @@ describe('jwksFetcher', () => {
 
   it('createLobbyVerifier 以大廳網址作為簽發者', async () => {
     const verify = createLobbyVerifier({ origin: `${ISSUER}/`, fetcher: async () => okResponse([signer.jwk]) });
-    await expect(verify(await signer.sign(claims()))).resolves.toEqual({ id: 'user-a', name: '阿明' });
+    await expect(verify(await signer.sign(claims()))).resolves.toMatchObject({ id: 'user-a', name: '阿明' });
   });
 });

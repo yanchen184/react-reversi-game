@@ -14,7 +14,7 @@ function memoryStorage() {
   return { data, get: async (key) => structuredClone(data.get(key)), put: async (key, value) => void data.set(key, structuredClone(value)) };
 }
 
-/** 與 dev/localServer.mjs 相同的組裝：每個帳號一份儲存。 */
+/** 每個帳號一份儲存，對應 Worker 裡每個帳號一個 Durable Object。 */
 function setup() {
   const stores = new Map();
   let ids = 0;
@@ -30,7 +30,7 @@ function setup() {
 async function call(app, path, { ticket, method = 'GET', body, origin = GAME_ORIGIN, headers = {} } = {}) {
   const init = { method, headers: { ...headers } };
   if (origin) init.headers.origin = origin;
-  if (ticket) init.headers.authorization = `Bearer ${ticket}`;
+  if (ticket) init.headers.authorization = `Bearer ${typeof ticket === 'function' ? await ticket() : ticket}`;
   if (body !== undefined) init.body = typeof body === 'string' ? body : JSON.stringify(body);
   const response = await app(new Request(`http://api.test${path}`, init));
   return { status: response.status, headers: response.headers, body: response.status === 204 ? null : await response.json() };
@@ -48,7 +48,7 @@ describe('API 身分', () => {
 
   it('名稱只取票證，請求帶的名稱與帳號不採用', async () => {
     const { app, stores } = setup();
-    const ticket = await ticketFor('user-a', '阿明');
+    const ticket = () => ticketFor('user-a', '阿明');
     const me = await call(app, '/api/me', { ticket });
     expect(me).toMatchObject({ status: 200, body: { player: { id: 'user-a', name: '阿明' }, stats: { played: 0 }, match: null } });
 
@@ -59,8 +59,8 @@ describe('API 身分', () => {
 
   it('B 拿 A 的對局 id 下棋或認輸都被拒，A 的對局不變', async () => {
     const { app } = setup();
-    const a = await ticketFor('user-a', '阿明');
-    const b = await ticketFor('user-b', '小美');
+    const a = () => ticketFor('user-a', '阿明');
+    const b = () => ticketFor('user-b', '小美');
     const { body: aMatch } = await call(app, '/api/matches', { ticket: a, method: 'POST', body: { difficulty: 'easy' } });
     const [move] = getValidMoves(aMatch.match.board, BLACK);
 
@@ -75,10 +75,40 @@ describe('API 身分', () => {
   });
 });
 
+describe('票證一次性使用', () => {
+  it('同一張票證第二次使用回 401「票證已使用過」', async () => {
+    const { app } = setup();
+    const ticket = await ticketFor('user-a', '阿明');
+    expect((await call(app, '/api/me', { ticket })).status).toBe(200);
+    expect(await call(app, '/api/me', { ticket })).toMatchObject({ status: 401, body: { error: '票證已使用過' } });
+    expect((await call(app, '/api/me', { ticket: await ticketFor('user-a', '阿明') })).status).toBe(200);
+  });
+
+  it('驗票失敗的請求不消耗票證；別的帳號的同 jti 互不影響', async () => {
+    const { app } = setup();
+    const jti = 'shared-jti';
+    expect((await call(app, '/api/me', { ticket: await ticketFor('user-a', '阿明', { jti }), origin: 'https://evil.test' })).status).toBe(403);
+    expect((await call(app, '/api/me', { ticket: await ticketFor('user-a', '阿明', { jti }) })).status).toBe(200);
+    expect((await call(app, '/api/me', { ticket: await ticketFor('user-b', '小美', { jti }) })).status).toBe(200);
+  });
+
+  it('已過期的 jti 紀錄會被清掉，不會無限增加', async () => {
+    const storage = memoryStorage();
+    const request = () => new Request('http://api.test/api/me');
+    const base = { id: 'user-a', name: '阿明' };
+    let clock = 1_000_000_000;
+    const now = () => clock * 1000;
+    await handleAccountRequest({ ...base, jti: 'old', exp: clock + 300 }, request(), storage, { now });
+    clock += 400;
+    await handleAccountRequest({ ...base, jti: 'new', exp: clock + 300 }, request(), storage, { now });
+    expect(Object.keys(storage.data.get('usedTickets'))).toEqual(['new']);
+  });
+});
+
 describe('API 對局', () => {
   it('開局、下到終局、戰績加一；結束後再下回 409', async () => {
     const { app } = setup();
-    const ticket = await ticketFor('user-a', '阿明');
+    const ticket = () => ticketFor('user-a', '阿明');
     let { body } = await call(app, '/api/matches', { ticket, method: 'POST', body: { difficulty: 'easy' } });
     const matchId = body.match.id;
     while (body.match.status === 'playing') {
@@ -96,7 +126,7 @@ describe('API 對局', () => {
 
   it('未完成就開新局算一敗；舊對局 id 失效', async () => {
     const { app } = setup();
-    const ticket = await ticketFor('user-a', '阿明');
+    const ticket = () => ticketFor('user-a', '阿明');
     const first = await call(app, '/api/matches', { ticket, method: 'POST', body: { difficulty: 'easy' } });
     const second = await call(app, '/api/matches', { ticket, method: 'POST', body: { difficulty: 'medium' } });
     expect(second.body.stats).toEqual({ played: 1, wins: 0, losses: 1, draws: 0 });
@@ -107,7 +137,7 @@ describe('API 對局', () => {
 
   it('認輸記一敗', async () => {
     const { app } = setup();
-    const ticket = await ticketFor('user-a', '阿明');
+    const ticket = () => ticketFor('user-a', '阿明');
     const { body } = await call(app, '/api/matches', { ticket, method: 'POST', body: { difficulty: 'easy' } });
     const resigned = await call(app, '/api/matches/current/resign', { ticket, method: 'POST', body: { matchId: body.match.id } });
     expect(resigned.body).toMatchObject({ stats: { played: 1, losses: 1 }, match: { status: 'finished', result: { resigned: true, outcome: 'loss' } } });
@@ -115,7 +145,7 @@ describe('API 對局', () => {
 
   it('錯誤輸入：難度、JSON、過大內容、未知路徑', async () => {
     const { app } = setup();
-    const ticket = await ticketFor('user-a', '阿明');
+    const ticket = () => ticketFor('user-a', '阿明');
     expect(await call(app, '/api/matches', { ticket, method: 'POST', body: { difficulty: 'god' } })).toMatchObject({ status: 400, body: { error: '沒有這個難度' } });
     expect(await call(app, '/api/matches', { ticket, method: 'POST', body: '{bad' })).toMatchObject({ status: 400, body: { error: '請求內容不是有效的 JSON' } });
     expect(await call(app, '/api/matches', { ticket, method: 'POST', body: { difficulty: 'easy', pad: 'x'.repeat(2000) } })).toMatchObject({ status: 413 });
@@ -151,11 +181,11 @@ describe('Worker 轉送', () => {
       headers: { 'x-lobby-account': encodeAccount({ id: 'user-b', name: '冒名' }), authorization: 'Bearer secret', cookie: 'a=b' },
       body: JSON.stringify({ difficulty: 'easy' }),
     });
-    await forwardToPlayer(env, { id: 'user-a', name: '阿明' }, request);
+    await forwardToPlayer(env, { id: 'user-a', name: '阿明', jti: 'ticket-1', exp: 123 }, request);
 
     expect(env.PLAYERS.idFromName).toHaveBeenCalledWith('user-a');
     const forwarded = fetch.mock.calls[0][0];
-    expect(decodeAccount(forwarded.headers.get('x-lobby-account'))).toEqual({ id: 'user-a', name: '阿明' });
+    expect(decodeAccount(forwarded.headers.get('x-lobby-account'))).toEqual({ id: 'user-a', name: '阿明', jti: 'ticket-1', exp: 123 });
     expect(forwarded.headers.get('authorization')).toBeNull();
     expect(forwarded.headers.get('cookie')).toBeNull();
     expect(await forwarded.json()).toEqual({ difficulty: 'easy' });
@@ -164,7 +194,7 @@ describe('Worker 轉送', () => {
   it('Durable Object 以轉送的帳號（含中文暱稱）存取自己的資料', async () => {
     const storage = memoryStorage();
     const store = new PlayerStore({ storage });
-    const request = new Request('http://api.test/api/me', { headers: { 'x-lobby-account': encodeAccount({ id: 'user-a', name: '阿明' }) } });
+    const request = new Request('http://api.test/api/me', { headers: { 'x-lobby-account': encodeAccount({ id: 'user-a', name: '阿明', jti: 'ticket-1', exp: 4_000_000_000 }) } });
     const response = await store.fetch(request);
     expect(await response.json()).toMatchObject({ player: { id: 'user-a', name: '阿明' }, stats: { played: 0 } });
     expect(storage.data.get('record').account).toEqual({ id: 'user-a', name: '阿明' });

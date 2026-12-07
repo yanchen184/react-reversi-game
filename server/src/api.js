@@ -2,11 +2,12 @@
  * 黑白棋服務端 API。身分只來自大廳票證：請求內容裡的名稱或帳號一律不採用。
  * createApp 負責 CORS 與驗票；handleAccountRequest 只處理已驗證帳號自己的資料。
  */
-import { TicketError } from './lobbyTicket.js';
+import { CLOCK_SKEW_SECONDS, TicketError } from './lobbyTicket.js';
 import { EMPTY_STATS, MatchError, newMatch, playerMove, recordResult, resign } from './match.js';
 
 const MAX_BODY_BYTES = 1024;
 const RECORD_KEY = 'record';
+const USED_TICKETS_KEY = 'usedTickets';
 
 const json = (status, body, headers = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
@@ -57,11 +58,24 @@ function settle(record, match) {
 }
 
 /**
- * account 是驗證過的 { id, name }。storage 提供 get(key) 與 put(key, value)。
+ * 每張票證只能用一次：已用過的 jti 記到票證到期為止，到期的紀錄在下次寫入時清掉。
+ * usedTickets 是 { [jti]: exp }，同一帳號的請求依序執行，所以讀、判斷、寫之間不會被插隊。
+ */
+async function consumeTicket(storage, { jti, exp }, nowSeconds) {
+  if (typeof jti !== 'string' || typeof exp !== 'number') throw new MatchError(401, '票證缺少 jti');
+  const used = (await storage.get(USED_TICKETS_KEY)) ?? {};
+  if (Object.hasOwn(used, jti)) throw new MatchError(401, '票證已使用過');
+  const live = Object.fromEntries(Object.entries(used).filter(([, usedExp]) => usedExp + CLOCK_SKEW_SECONDS >= nowSeconds));
+  await storage.put(USED_TICKETS_KEY, { ...live, [jti]: exp });
+}
+
+/**
+ * account 是驗證過的 { id, name, jti, exp }。storage 提供 get(key) 與 put(key, value)。
  * 同一帳號的請求必須依序執行（Durable Object 與本機伺服器各自保證）。
  */
 export async function handleAccountRequest(account, request, storage, { now = () => Date.now(), newId = () => crypto.randomUUID() } = {}) {
   try {
+    await consumeTicket(storage, account, Math.floor(now() / 1000));
     const stored = await storage.get(RECORD_KEY);
     const record = { stats: { ...EMPTY_STATS }, match: null, ...stored, account: { id: account.id, name: account.name } };
     const { pathname } = new URL(request.url);
