@@ -1,0 +1,45 @@
+{
+  "project": "mobile",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "entry": "card",
+  "lobby": "https://game.yanchen.app",
+  "game": "https://reversi.yanchen.app",
+  "account": "reversi-accept-202612072013@example.test",
+  "at": "2026-12-07T20:17:42.305Z",
+  "checks": {
+    "login": {
+      "lobbyName": "黑白棋驗收",
+      "landed": "https://game.yanchen.app/"
+    },
+    "card": {
+      "status": "可遊玩"
+    },
+    "entry": {
+      "url": "https://reversi.yanchen.app/"
+    },
+    "identity": {
+      "playerName": "黑白棋驗收",
+      "statsBefore": "戰績：3 局 2 勝 1 敗 0 和"
+    },
+    "fullGame": {
+      "clickedMoves": 31,
+      "moveResponse": {
+        "count": 31,
+        "minMs": 214,
+        "medianMs": 252,
+        "maxMs": 381
+      },
+      "outcome": "win",
+      "resultText": "你贏了",
+      "statsAfter": "戰績：4 局 3 勝 1 敗 0 和",
+      "noHorizontalScroll": true
+    },
+    "logout": {
+      "lobbySessionUser": null,
+      "lobbyShowsLogin": true
+    }
+  }
+}
