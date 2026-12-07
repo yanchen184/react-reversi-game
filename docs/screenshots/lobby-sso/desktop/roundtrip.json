@@ -1,5 +1,5 @@
 {
-  "run": "mxdg0db1-desktop",
+  "run": "mxdgp0s8-desktop",
   "project": "desktop",
   "viewport": {
     "width": 1280,
@@ -8,7 +8,7 @@
   "lobby": {
     "origin": "http://localhost:18799",
     "source": "game-lobby（wrangler dev）",
-    "commit": "ad2d1fa77020b15f1587f02e41aeaa2f62c9e449"
+    "commit": "636eb2101f74f9e84df18d80e7660796c1d8c833"
   },
   "api": {
     "origin": "http://localhost:18793",
@@ -16,7 +16,7 @@
   },
   "checks": {
     "returnTarget": {
-      "requested": "http://localhost:14174/react-reversi-game/#lobby",
+      "requested": "http://localhost:14174/react-reversi-game/",
       "landed": "http://localhost:18799/",
       "lobbyHome": true
     },
@@ -25,7 +25,7 @@
       "playerName": "阿明"
     },
     "reloadKeepsMatch": {
-      "matchId": "4c1020ef-6a6d-460b-a575-c180556e2b34",
+      "matchId": "57c0eba5-21fd-4008-9179-72bf25663c54",
       "moves": 2,
       "same": true
     },
@@ -43,30 +43,30 @@
         }
       },
       "nameFromRequestIgnored": {
-        "id": "71c64d98-6753-41ed-be84-9c37a8f4ea29",
+        "id": "3f199178-f7e1-4fbb-bb1b-0de330aeb9fc",
         "name": "小美"
       },
       "ownerMatchUnchanged": true
     },
     "fullGame": {
-      "clickedMoves": 31,
+      "clickedMoves": 30,
       "moveResponse": {
-        "count": 30,
-        "minMs": 61,
-        "medianMs": 73,
-        "maxMs": 363
+        "count": 29,
+        "minMs": 52,
+        "medianMs": 60,
+        "maxMs": 78
       },
       "result": {
-        "winner": "black",
-        "outcome": "win",
-        "black": 55,
-        "white": 9,
+        "winner": "white",
+        "outcome": "loss",
+        "black": 22,
+        "white": 42,
         "resigned": false
       },
       "stats": {
         "played": 1,
-        "wins": 1,
-        "losses": 0,
+        "wins": 0,
+        "losses": 1,
         "draws": 0
       },
       "moveAfterEnd": {
@@ -80,8 +80,8 @@
     "resign": {
       "stats": {
         "played": 2,
-        "wins": 1,
-        "losses": 1,
+        "wins": 0,
+        "losses": 2,
         "draws": 0
       },
       "result": {
@@ -147,14 +147,14 @@
       "ticketStatus": 401
     },
     "relogin": {
-      "stats": "戰績：2 局 1 勝 1 敗 0 和"
+      "stats": "戰績：2 局 0 勝 2 敗 0 和"
     },
     "hellInWorker": {
       "moveResponse": {
         "count": 29,
-        "minMs": 34,
-        "medianMs": 72,
-        "maxMs": 271
+        "minMs": 27,
+        "medianMs": 50,
+        "maxMs": 162
       },
       "result": {
         "winner": "white",

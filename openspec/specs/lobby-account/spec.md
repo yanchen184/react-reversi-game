@@ -14,8 +14,12 @@
 - **THEN** 沒有模式分頁，原有 E2E 全數通過
 
 #### Scenario: 已設定服務端（LOBBY-UI）
-- **WHEN** 帶 `VITE_REVERSI_API` 開啟遊戲並按「大廳帳號對戰」
-- **THEN** 網址加上 `#lobby`，重新整理後仍停在這個模式
+- **WHEN** 帶 `VITE_REVERSI_API` 開啟網站根目錄（大廳卡片的連結）
+- **THEN** 預設為「大廳帳號對戰」
+
+#### Scenario: 切到本機對戰（LOBBY-UI）
+- **WHEN** 帶 `VITE_REVERSI_API` 的版本按「本機對戰」
+- **THEN** 網址加上 `#local`，重新整理後仍停在本機對戰
 
 ### Requirement: 登入與名稱
 未登入時 SHALL 顯示「登入遊戲王大廳」並導到大廳登入頁；登入後玩家名稱 SHALL 是大廳暱稱且唯讀。
@@ -96,8 +100,8 @@
 | 條件 | 證據 | 狀態 |
 |---|---|---|
 | 驗票、對局、帳號隔離、轉送 | `server/test/*.test.js`，`npm test` | 通過 |
-| LOBBY-UI 登入、完整對局、身分權限、錯票、重複票證、登出 | `npm run test:lobby`（桌機 1280、手機 390），截圖與 `roundtrip.json` 在 `docs/screenshots/lobby-sso/<desktop\|mobile>/` | 2026-12-07 本機通過：game-lobby `ad2d1fa` 原始碼與本 Worker 都以 wrangler dev 執行 |
-| 地獄難度耗時 | `roundtrip.json` 的 `hellInWorker`（wrangler dev 本機 workerd） | 29 步，中位數 72 ms、最長 271 ms（含網路與驗票）；Cloudflare 上的 CPU 時間未量測 |
+| LOBBY-UI 登入、完整對局、身分權限、錯票、重複票證、登出 | `npm run test:lobby`（桌機 1280、手機 390），截圖與 `roundtrip.json` 在 `docs/screenshots/lobby-sso/<desktop\|mobile>/` | 2026-12-08 本機通過：game-lobby `636eb21` 原始碼與本 Worker 都以 wrangler dev 執行 |
+| 地獄難度耗時 | `roundtrip.json` 的 `hellInWorker`（wrangler dev 本機 workerd） | 29 步，中位數 50 ms、最長 162 ms（含網路與驗票）；Cloudflare 上的 CPU 時間未量測 |
 | Worker 打包 | `npx wrangler deploy --config server/wrangler.toml --dry-run` | 通過 |
 | 未設定服務端時不變 | `npm run e2e` | 25 項通過 |
 
