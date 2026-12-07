@@ -20,6 +20,13 @@
 - **WHEN** 執行 `npm ci` 與 `npm run build`
 - **THEN** 建置成功，`build/index.html` 引用的 `favicon.ico`、`manifest.json` 與 JS、CSS 都在 `/react-reversi-game/` 底下
 
+### Requirement: 大廳帳號版部署
+`npm run deploy:worker` SHALL 以 `vite build --mode worker` 建置到 `build-worker/`（資源路徑以 `/` 開頭、`VITE_REVERSI_API` 取自 `.env.worker`），再以 `server/wrangler.toml` 部署 Worker `reversi`：custom domain `reversi.yanchen.app`、不開 workers.dev、靜態檔由 assets 回應、只有 `/api/*` 進 Worker 程式。repo 沒有 Cloudflare secrets，這一步在本機以 `wrangler login` 的帳號執行，不在 GitHub Actions。
+
+#### Scenario: Worker 建置（指令檢查）
+- **WHEN** 執行 `npm run build:worker` 與 `npx wrangler deploy --config server/wrangler.toml --dry-run`
+- **THEN** `build-worker/index.html` 引用 `/assets/`，打包綁定 `PLAYERS`、`ASSETS`、`LOBBY_ORIGIN`、`ALLOWED_ORIGINS`
+
 ### Requirement: 鎖檔可重現安裝
 repo SHALL 提交 `package-lock.json`，每個套件都有 `resolved` 與 `integrity`；本機與 `deploy.yml` 都以 `npm ci` 照鎖檔安裝。
 

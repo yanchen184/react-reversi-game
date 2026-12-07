@@ -1,5 +1,5 @@
 /**
- * Cloudflare Worker 入口：驗票後把請求交給該大廳帳號專屬的 Durable Object。
+ * Cloudflare Worker 入口：同時提供遊戲靜態檔（assets）與 /api/*；API 驗票後把請求交給該大廳帳號專屬的 Durable Object。
  * 轉給 Durable Object 的是新建的請求，只帶驗證過的帳號，不帶用戶端的任何標頭。
  */
 import { createApp, handleAccountRequest } from './api.js';
@@ -19,7 +19,7 @@ function appFor(env) {
   return app;
 }
 
-export const encodeAccount = (account) => encodeURIComponent(JSON.stringify({ id: account.id, name: account.name }));
+export const encodeAccount = (account) => encodeURIComponent(JSON.stringify({ id: account.id, name: account.name, jti: account.jti, exp: account.exp }));
 export const decodeAccount = (value) => JSON.parse(decodeURIComponent(value));
 
 export async function forwardToPlayer(env, account, request) {
@@ -33,6 +33,8 @@ export async function forwardToPlayer(env, account, request) {
 
 export default {
   fetch(request, env) {
+    // 靜態檔由 assets 直接回應；只有 /api/* 會進到這裡（wrangler.toml run_worker_first）
+    if (!new URL(request.url).pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     return appFor(env)(request);
   },
 };

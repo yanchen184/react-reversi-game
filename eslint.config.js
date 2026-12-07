@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import testingLibrary from 'eslint-plugin-testing-library';
 
 export default [
-  { ignores: ['build', 'coverage', 'playwright-report', 'test-results'] },
+  { ignores: ['build', 'build-worker', '**/.wrangler', 'coverage', 'playwright-report', 'test-results'] },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {

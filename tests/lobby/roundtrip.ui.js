@@ -1,29 +1,33 @@
 /**
- * 大廳帳號端對端實測：測試大廳（fakeLobby.mjs）＋本機服務端（localServer.mjs）＋真實畫面。
- * 截圖與 roundtrip.json 寫到 SCREENSHOT_DIR。
+ * 大廳帳號端對端實測：大廳原始碼（LOBBY_DIR，wrangler dev）＋黑白棋 Worker 與 Durable Object（wrangler dev）＋真實畫面。
+ * 每個 project（桌機、手機）的截圖與 roundtrip.json 寫到 SCREENSHOT_DIR/<project>。
  */
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { API_ORIGIN, GAME_BASE, LOBBY_ORIGIN, SCREENSHOT_DIR } from './lobbyTarget.js';
+import { BLACK, getValidMoves } from '../../src/utils/gameUtils.js';
+import { API_ORIGIN, GAME_BASE, LOBBY_DIR, LOBBY_ORIGIN, SCREENSHOT_DIR } from './lobbyTarget.js';
 
-const RUN = Date.now().toString(36);
 const PASSWORD = 'reversi-lobby-2026';
-const evidence = { run: RUN, lobby: LOBBY_ORIGIN, api: API_ORIGIN, checks: {} };
-const { checks } = evidence;
+const lobbyCommit = () => execFileSync('git', ['-C', LOBBY_DIR, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 
-mkdirSync(SCREENSHOT_DIR, { recursive: true });
+let shotDir = SCREENSHOT_DIR;
+let tapCells = false;
 
 async function shot(page, name) {
   await page.waitForTimeout(400);
-  await page.screenshot({ path: `${SCREENSHOT_DIR}/${name}.png`, fullPage: true });
+  await page.screenshot({ path: `${shotDir}/${name}.png`, fullPage: true });
 }
+
+const median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
+const summary = (values) => ({ count: values.length, minMs: Math.min(...values), medianMs: median(values), maxMs: Math.max(...values) });
 
 const panel = (page) => page.getByTestId('lobby-match');
 const board = (page) => page.getByTestId('lobby-board');
 
-/** 大廳登入頁註冊；大廳只導回同源或 *.yanchen.app，所以本機會停在大廳首頁，之後自行回到遊戲。 */
+/** 大廳登入頁註冊；大廳只導回同源或已登記的 https 遊戲來源，本機的 http 遊戲頁會停在大廳首頁，之後自行回到遊戲。 */
 async function registerOnLobby(page, user, shotName) {
-  await expect(page).toHaveURL(/\/login\.html/);
+  await expect(page).toHaveURL(/\/login(\.html)?\?return=/);
   await page.locator('#tab-register').click();
   const form = page.locator('#form-register');
   await form.locator('input[name=name]').fill(user.name);
@@ -84,26 +88,43 @@ function unknownKid(ticket) {
   return `${b64url({ ...decodePart(header), kid: 'not-a-lobby-key' })}.${payload}.${signature}`;
 }
 
-/** 從真實畫面點第一個可下的位置，直到這局結束；每一步都等服務端回應。 */
+async function pressCell(target) {
+  if (tapCells) await target.tap();
+  else await target.click();
+}
+
+/** 從真實畫面點（手機為觸控）第一個可下的位置，直到這局結束；每一步都等服務端回應並記下耗時。 */
 async function playToEnd(page, shotEvery) {
-  let moves = 0;
+  const timings = [];
   while ((await board(page).getAttribute('data-match-status')) === 'playing') {
     const target = page.locator('.lobby-board .cell.valid-move').first();
     await expect(target).toBeVisible();
     const response = page.waitForResponse((res) => res.url().endsWith('/api/matches/current/moves'));
-    await target.click();
+    const started = Date.now();
+    await pressCell(target);
     expect((await response).status()).toBe(200);
-    moves += 1;
-    if (shotEvery && moves === shotEvery) await shot(page, '06-mid-game');
+    timings.push(Date.now() - started);
+    if (shotEvery && timings.length === shotEvery) await shot(page, '06-mid-game');
   }
-  return moves;
+  return timings;
 }
 
-test('LOBBY-UI 黑白棋大廳帳號：登入、完整對局、身分權限、錯票、登出', async ({ browser }) => {
+/** 頁面沒有橫向捲動。 */
+const noHorizontalScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+
+test('LOBBY-UI 黑白棋大廳帳號：登入、完整對局、身分權限、錯票、登出', async ({ browser }, testInfo) => {
+  const project = testInfo.project.name;
+  const RUN = `${Date.now().toString(36)}-${project}`;
+  const { viewport, isMobile, hasTouch } = testInfo.project.use;
+  shotDir = `${SCREENSHOT_DIR}/${project}`;
+  tapCells = Boolean(hasTouch);
+  mkdirSync(shotDir, { recursive: true });
+  const evidence = { run: RUN, project, viewport, lobby: { origin: LOBBY_ORIGIN, source: 'game-lobby（wrangler dev）', commit: lobbyCommit() }, api: { origin: API_ORIGIN, source: 'server/（wrangler dev，Worker＋Durable Object）' }, checks: {} };
+  const { checks } = evidence;
   const ming = { name: '阿明', email: `ming-${RUN}@example.test` };
   const mei = { name: '小美', email: `mei-${RUN}@example.test` };
 
-  const contextA = await browser.newContext();
+  const contextA = await browser.newContext({ viewport, isMobile, hasTouch });
   const page = await contextA.newPage();
 
   // 1. 未登入 → 大廳註冊 → 回到大廳帳號對戰
@@ -115,6 +136,8 @@ test('LOBBY-UI 黑白棋大廳帳號：登入、完整對局、身分權限、�
   await shot(page, '02-lobby-signed-out');
   await page.getByTestId('lobby-login-button').click();
   await registerOnLobby(page, ming, '03-lobby-register');
+  checks.returnTarget = { requested: `${GAME_BASE}#lobby`, landed: page.url(), lobbyHome: page.url() === `${LOBBY_ORIGIN}/` };
+  expect(checks.returnTarget.lobbyHome).toBe(true);
   await openLobbyMode(page);
   await expect(panel(page)).toHaveAttribute('data-status', 'signed-in');
   await expect(page.getByTestId('lobby-player-name')).toHaveValue(ming.name);
@@ -132,7 +155,7 @@ test('LOBBY-UI 黑白棋大廳帳號：登入、完整對局、身分權限、�
   await expect(board(page)).toHaveAttribute('data-match-status', 'playing');
   await shot(page, '05-match-started');
   const firstMove = page.waitForResponse((res) => res.url().endsWith('/api/matches/current/moves'));
-  await page.locator('.lobby-board .cell.valid-move').first().click();
+  await pressCell(page.locator('.lobby-board .cell.valid-move').first());
   expect((await firstMove).status()).toBe(200);
   const before = await apiCall(page, '/api/me', { authorization: `Bearer ${await ticketOf(page)}` });
   await page.reload();
@@ -143,7 +166,7 @@ test('LOBBY-UI 黑白棋大廳帳號：登入、完整對局、身分權限、�
   checks.reloadKeepsMatch = { matchId: before.body.match.id, moves: before.body.match.moves?.length ?? null, same: true };
 
   // 3. 身分權限：另一個大廳帳號拿阿明的對局 id 下棋、認輸都被拒，阿明的對局不變
-  const contextB = await browser.newContext();
+  const contextB = await browser.newContext({ viewport, isMobile, hasTouch });
   const pageB = await contextB.newPage();
   await pageB.goto(`${GAME_BASE}#lobby`);
   await expect(panel(pageB)).toHaveAttribute('data-status', 'signed-out');
@@ -151,16 +174,15 @@ test('LOBBY-UI 黑白棋大廳帳號：登入、完整對局、身分權限、�
   await registerOnLobby(pageB, mei);
   await openLobbyMode(pageB);
   await expect(pageB.getByTestId('lobby-player-name')).toHaveValue(mei.name);
-  const meiTicket = await ticketOf(pageB);
   const matchId = before.body.match.id;
   // 阿明盤面上的合法位置
   const anyMove = await page.locator('.lobby-board .cell').evaluateAll((cells) => {
     const index = cells.findIndex((cell) => cell.classList.contains('valid-move'));
     return { row: Math.floor(index / 8), col: index % 8 };
   });
-  const meiMove = await apiCall(pageB, '/api/matches/current/moves', { authorization: `Bearer ${meiTicket}`, method: 'POST', body: { matchId, ...anyMove } });
-  const meiResign = await apiCall(pageB, '/api/matches/current/resign', { authorization: `Bearer ${meiTicket}`, method: 'POST', body: { matchId } });
-  const spoofName = await apiCall(pageB, '/api/matches', { authorization: `Bearer ${meiTicket}`, method: 'POST', body: { difficulty: 'easy', name: '阿明', id: 'someone-else' } });
+  const meiMove = await apiCall(pageB, '/api/matches/current/moves', { authorization: `Bearer ${await ticketOf(pageB)}`, method: 'POST', body: { matchId, ...anyMove } });
+  const meiResign = await apiCall(pageB, '/api/matches/current/resign', { authorization: `Bearer ${await ticketOf(pageB)}`, method: 'POST', body: { matchId } });
+  const spoofName = await apiCall(pageB, '/api/matches', { authorization: `Bearer ${await ticketOf(pageB)}`, method: 'POST', body: { difficulty: 'easy', name: '阿明', id: 'someone-else' } });
   expect(meiMove).toMatchObject({ status: 409, body: { error: '對局已不存在或已被取代' } });
   expect(meiResign.status).toBe(409);
   expect(spoofName.body.player.name).toBe(mei.name);
@@ -177,7 +199,7 @@ test('LOBBY-UI 黑白棋大廳帳號：登入、完整對局、身分權限、�
   };
 
   // 4. 完整對局：從畫面一路點到終局，戰績加一
-  const moves = await playToEnd(page, 6);
+  const timings = await playToEnd(page, 6);
   await expect(board(page)).toHaveAttribute('data-match-status', 'finished');
   const result = page.getByTestId('lobby-result');
   await expect(result).toBeVisible();
@@ -190,7 +212,8 @@ test('LOBBY-UI 黑白棋大廳帳號：登入、完整對局、身分權限、�
   await shot(page, '08-game-finished');
   const finishedMove = await apiCall(page, '/api/matches/current/moves', { authorization: `Bearer ${await ticketOf(page)}`, method: 'POST', body: { matchId, row: 0, col: 0 } });
   expect(finishedMove).toMatchObject({ status: 409, body: { error: '這局已經結束' } });
-  checks.fullGame = { clickedMoves: moves + 1, result: finished.body.match.result, stats: finished.body.stats, moveAfterEnd: finishedMove };
+  checks.fullGame = { clickedMoves: timings.length + 1, moveResponse: summary(timings), result: finished.body.match.result, stats: finished.body.stats, moveAfterEnd: finishedMove, noHorizontalScroll: await noHorizontalScroll(page) };
+  expect(checks.fullGame.noHorizontalScroll).toBe(true);
 
   // 5. 第二局開局後認輸，記一敗
   await page.getByTestId('lobby-difficulty').selectOption('medium');
@@ -207,6 +230,8 @@ test('LOBBY-UI 黑白棋大廳帳號：登入、完整對局、身分權限、�
   // 6. 錯票：缺票、亂碼、改簽章、改帳號、別款遊戲的票、未知金鑰都回 401
   const good = await ticketOf(page);
   const chess = await ticketOf(page, 'chess');
+  const once = await ticketOf(page);
+  const firstUse = await apiCall(page, '/api/me', { authorization: `Bearer ${once}` });
   const badTickets = {
     missing: await apiCall(page, '/api/me'),
     garbage: await apiCall(page, '/api/me', { authorization: 'Bearer not.a.ticket' }),
@@ -214,7 +239,11 @@ test('LOBBY-UI 黑白棋大廳帳號：登入、完整對局、身分權限、�
     swappedAccount: await apiCall(page, '/api/me', { authorization: `Bearer ${tamperPayload(good, { sub: 'someone-else', name: '冒名' })}` }),
     otherGame: await apiCall(page, '/api/me', { authorization: `Bearer ${chess}` }),
     unknownKey: await apiCall(page, '/api/me', { authorization: `Bearer ${unknownKid(good)}` }),
+    replayed: await apiCall(page, '/api/me', { authorization: `Bearer ${once}` }),
   };
+  expect(firstUse.status).toBe(200);
+  expect(decodePart(once.split('.')[1]).jti).toEqual(expect.any(String));
+  expect(badTickets.replayed).toMatchObject({ status: 401, body: { error: '票證已使用過' } });
   expect(badTickets.missing).toMatchObject({ status: 401, body: { error: '缺少大廳票證' } });
   expect(badTickets.garbage).toMatchObject({ status: 401, body: { error: '票證格式錯誤' } });
   expect(badTickets.tamperedSignature).toMatchObject({ status: 401, body: { error: '票證簽章無效' } });
@@ -253,7 +282,7 @@ test('LOBBY-UI 黑白棋大廳帳號：登入、完整對局、身分權限、�
 
   // 8. 再登入：戰績仍在（存在服務端，跟著大廳帳號走）
   await page.getByTestId('lobby-login-button').click();
-  await expect(page).toHaveURL(/\/login\.html/);
+  await expect(page).toHaveURL(/\/login(\.html)?\?return=/);
   await page.locator('#form-login input[name=email]').fill(ming.email);
   await page.locator('#form-login input[name=password]').fill(PASSWORD);
   await page.locator('#form-login button[type=submit]').click();
@@ -264,7 +293,21 @@ test('LOBBY-UI 黑白棋大廳帳號：登入、完整對局、身分權限、�
   await shot(page, '12-relogin-stats-kept');
   checks.relogin = { stats: await page.getByTestId('lobby-stats').textContent() };
 
-  writeFileSync(`${SCREENSHOT_DIR}/roundtrip.json`, `${JSON.stringify(evidence, null, 2)}\n`);
+  // 9. 地獄難度在 Worker（workerd）裡的回應時間：開局後以 API 下到終局（只在桌機量）
+  if (!isMobile) {
+    const hell = [];
+    let state = await apiCall(page, '/api/matches', { authorization: `Bearer ${await ticketOf(page)}`, method: 'POST', body: { difficulty: 'hell' } });
+    while (state.body.match.status === 'playing') {
+      const [move] = getValidMoves(state.body.match.board, BLACK);
+      const started = Date.now();
+      state = await apiCall(page, '/api/matches/current/moves', { authorization: `Bearer ${await ticketOf(page)}`, method: 'POST', body: { matchId: state.body.match.id, ...move } });
+      expect(state.status).toBe(200);
+      hell.push(Date.now() - started);
+    }
+    checks.hellInWorker = { moveResponse: summary(hell), result: state.body.match.result };
+  }
+
+  writeFileSync(`${shotDir}/roundtrip.json`, `${JSON.stringify(evidence, null, 2)}\n`);
   await contextA.close();
   await contextB.close();
 });
