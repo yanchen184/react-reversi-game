@@ -1,4 +1,3 @@
-import React from 'react';
 import './GameInfo.css';
 import { BLACK, WHITE } from '../utils/gameUtils';
 
@@ -99,7 +98,7 @@ const GameInfo = ({
     let modeText = gameMode === 'ai' ? '單人對戰電腦' : '雙人對戰';
     
     if (gameMode === 'ai') {
-      let difficultyLabel = '';
+      let difficultyLabel;
       switch (difficulty) {
         case 'easy':
           difficultyLabel = '簡單';
@@ -121,7 +120,7 @@ const GameInfo = ({
     }
     
     return (
-      <div className={`game-mode-display ${difficulty === 'hell' ? 'hell-mode' : ''}`}>
+      <div className={`game-mode-display ${gameMode === 'ai' && difficulty === 'hell' ? 'hell-mode' : ''}`}>
         {modeText}
       </div>
     );

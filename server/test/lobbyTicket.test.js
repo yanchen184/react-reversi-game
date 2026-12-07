@@ -1,0 +1,84 @@
+// @vitest-environment node
+import { describe, expect, it, vi } from 'vitest';
+import { TicketError, createLobbyVerifier, jwksFetcher, lobbyPlayerName, verifyTicket } from '../src/lobbyTicket.js';
+import { ISSUER, claims, createSigner, nowSeconds } from './tickets.js';
+
+const signer = await createSigner();
+const other = await createSigner('other-key');
+const options = { issuer: ISSUER, audience: 'reversi', keys: async () => [signer.jwk] };
+
+const rejects = (ticket, message, extra = {}) =>
+  expect(verifyTicket(ticket, { ...options, ...extra })).rejects.toThrow(new TicketError(message));
+
+describe('verifyTicket', () => {
+  it('有效票證回傳大廳帳號與暱稱', async () => {
+    await expect(verifyTicket(await signer.sign(claims()), options)).resolves.toEqual({ id: 'user-a', name: '阿明' });
+  });
+
+  it('格式錯誤、缺票都拒絕', async () => {
+    await rejects('not-a-ticket', '票證格式錯誤');
+    await rejects('', '票證格式錯誤');
+    await rejects(undefined, '票證格式錯誤');
+  });
+
+  it('竄改內容後簽章無效', async () => {
+    const [head, , sig] = (await signer.sign(claims())).split('.');
+    const forged = Buffer.from(JSON.stringify(claims({ sub: 'user-b' }))).toString('base64url');
+    await rejects(`${head}.${forged}.${sig}`, '票證簽章無效');
+  });
+
+  it('別把鑰匙簽的票證：kid 相同但簽章不符', async () => {
+    const impostor = await createSigner('test-key');
+    await rejects(await impostor.sign(claims()), '票證簽章無效');
+  });
+
+  it('未知 kid 會重取一次公鑰，仍找不到就拒絕', async () => {
+    const keys = vi.fn(async () => [signer.jwk]);
+    await rejects(await other.sign(claims()), '找不到對應的大廳公鑰', { keys });
+    expect(keys).toHaveBeenCalledWith(true);
+  });
+
+  it('演算法、簽發者、遊戲、期限、帳號不符都拒絕', async () => {
+    await rejects(await signer.sign(claims(), { alg: 'HS256' }), '票證演算法不符');
+    await rejects(await signer.sign(claims({ iss: 'https://evil.test' })), '票證簽發者不符');
+    await rejects(await signer.sign(claims({ aud: 'chess' })), '票證不是給這款遊戲的');
+    await rejects(await signer.sign(claims({ exp: nowSeconds() - 120 })), '票證已過期');
+    await rejects(await signer.sign(claims({ iat: nowSeconds() + 600 })), '票證時間無效');
+    await rejects(await signer.sign(claims({ sub: '' })), '票證缺少帳號');
+    await rejects(await signer.sign(claims({ sub: '../user-b' })), '票證帳號格式不符');
+  });
+
+  it('暱稱依字元截到 20 字，空白暱稱用預設名稱', async () => {
+    expect(lobbyPlayerName('😀'.repeat(25))).toBe('😀'.repeat(20));
+    await expect(verifyTicket(await signer.sign(claims({ name: '  ' })), options)).resolves.toEqual({ id: 'user-a', name: '大廳玩家' });
+  });
+});
+
+describe('jwksFetcher', () => {
+  const okResponse = (keys) => ({ ok: true, json: async () => ({ keys }) });
+
+  it('10 分鐘內用快取；refresh 至少間隔 1 分鐘', async () => {
+    let now = 0;
+    const fetcher = vi.fn(async () => okResponse([signer.jwk]));
+    const keys = jwksFetcher(ISSUER, fetcher, () => now);
+    await keys();
+    await keys();
+    await keys(true);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    now = 61_000;
+    await keys(true);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher).toHaveBeenCalledWith(`${ISSUER}/.well-known/jwks.json`);
+  });
+
+  it('大廳連不到或回錯誤時丟出 TicketError', async () => {
+    await expect(jwksFetcher(ISSUER, async () => { throw new Error('down'); })()).rejects.toThrow('無法取得大廳公鑰（連線失敗）');
+    await expect(jwksFetcher(ISSUER, async () => ({ ok: false, status: 503 }))()).rejects.toThrow('無法取得大廳公鑰（HTTP 503）');
+    await expect(jwksFetcher(ISSUER, async () => ({ ok: true, json: async () => ({}) }))()).rejects.toThrow('無法取得大廳公鑰（格式錯誤）');
+  });
+
+  it('createLobbyVerifier 以大廳網址作為簽發者', async () => {
+    const verify = createLobbyVerifier({ origin: `${ISSUER}/`, fetcher: async () => okResponse([signer.jwk]) });
+    await expect(verify(await signer.sign(claims()))).resolves.toEqual({ id: 'user-a', name: '阿明' });
+  });
+});

@@ -1,82 +1,56 @@
-.board {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  grid-template-rows: repeat(8, 1fr);
-  gap: 2px;
-  background-color: #065106;
-  padding: 10px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-  border-radius: 4px;
-  margin-bottom: 20px;
+.board-coordinates,
+.board-container {
+  --cell-size: min(62px, calc((100vw - 116px) / 8));
+  --cell-gap: 2px;
+  --board-padding: 10px;
+  --number-width: 21px;
 }
 
-/* 游戲指示器 */
+.board {
+  display: grid;
+  grid-template-columns: repeat(8, var(--cell-size));
+  grid-template-rows: repeat(8, var(--cell-size));
+  gap: var(--cell-gap);
+  background-color: #065106;
+  padding: var(--board-padding);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+}
+
+/* 座標與棋盤共用格子尺寸 */
 .board-coordinates {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  max-width: 500px;
+  padding: 0 var(--board-padding) 0 calc(var(--number-width) + var(--board-padding));
   margin-bottom: 5px;
   font-size: 0.9rem;
   color: #333;
 }
 
 .board-coordinates-letters {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-}
-
-.board-coordinates-letters span {
-  width: 60px;
+  display: grid;
+  grid-template-columns: repeat(8, var(--cell-size));
+  gap: var(--cell-gap);
   text-align: center;
 }
 
 .board-coordinates-numbers {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 480px;
-  margin-right: 5px;
+  display: grid;
+  grid-template-rows: repeat(8, var(--cell-size));
+  gap: var(--cell-gap);
+  align-items: center;
+  width: var(--number-width);
 }
 
 .board-container {
   display: flex;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 40px;
 }
 
 /* 響應式設計 */
-@media (max-width: 600px) {
-  .board-coordinates-letters span {
-    width: 40px;
-  }
-  
-  .board-coordinates-numbers {
-    height: 320px;
-  }
-}
-
 @media (max-width: 480px) {
-  .board-coordinates-letters span {
-    width: 35px;
+  .board-coordinates,
+  .board-container {
+    --cell-size: calc((100vw - 96px) / 8);
     font-size: 0.8rem;
-  }
-  
-  .board-coordinates-numbers {
-    height: 280px;
-    font-size: 0.8rem;
-  }
-}
-
-@media (max-width: 360px) {
-  .board-coordinates-letters span {
-    width: 30px;
-    font-size: 0.7rem;
-  }
-  
-  .board-coordinates-numbers {
-    height: 240px;
-    font-size: 0.7rem;
   }
 }

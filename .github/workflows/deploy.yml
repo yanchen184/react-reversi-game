@@ -8,8 +8,10 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
+
+concurrency:
+  group: deploy-gh-pages
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
@@ -18,20 +20,18 @@ jobs:
     
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 24
           
       - name: Install dependencies
-        run: npm install
+        run: npm ci
         
       - name: Build project
         run: npm run build
-        env:
-          CI: false
           
       - name: Deploy to GitHub Pages
         uses: JamesIves/github-pages-deploy-action@v4
