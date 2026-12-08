@@ -4,6 +4,7 @@
  */
 import { createApp, handleAccountRequest } from './api.js';
 import { createLobbyVerifier } from './lobbyTicket.js';
+import { rangeAsset } from './media.js';
 
 const ACCOUNT_HEADER = 'x-lobby-account';
 
@@ -32,9 +33,11 @@ export async function forwardToPlayer(env, account, request) {
 }
 
 export default {
-  fetch(request, env) {
-    // 靜態檔由 assets 直接回應；只有 /api/* 會進到這裡（wrangler.toml run_worker_first）
-    if (!new URL(request.url).pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+  async fetch(request, env) {
+    // 只有 /api/* 與 /media/* 會進到這裡（wrangler.toml run_worker_first），其餘靜態檔由 assets 直接回應
+    const { pathname } = new URL(request.url);
+    if (pathname.startsWith('/media/')) return rangeAsset(request, await env.ASSETS.fetch(request));
+    if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     return appFor(env)(request);
   },
 };
