@@ -8,6 +8,16 @@
 
 <img src="docs/images/lobby-mobile.png" alt="大廳帳號對局（手機 390×844）" width="260">
 
+## 影片
+
+正式站實機錄影，對手為電腦。播放頁：<https://html.yanchen.app/reversi-videos/>
+
+| 宣傳片（0:56） | 驗收片（1:20） |
+|---|---|
+| [![宣傳片](public/media/reversi-promo.jpg)](https://reversi.yanchen.app/media/reversi-promo.mp4) | [![驗收片](public/media/reversi-acceptance.jpg)](https://reversi.yanchen.app/media/reversi-acceptance.mp4) |
+
+審查結果與待修清單見 [docs/acceptance.md 第 5 節](docs/acceptance.md#5-影片vdd)。
+
 ## 在線演示
 
 🎮 [黑白棋遊戲](https://yanchen184.github.io/react-reversi-game)
