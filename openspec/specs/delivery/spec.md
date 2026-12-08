@@ -21,11 +21,15 @@
 - **THEN** 建置成功，`build/index.html` 引用的 `favicon.ico`、`manifest.json` 與 JS、CSS 都在 `/react-reversi-game/` 底下
 
 ### Requirement: 大廳帳號版部署
-`npm run deploy:worker` SHALL 以 `vite build --mode worker` 建置到 `build-worker/`（資源路徑以 `/` 開頭、`VITE_REVERSI_API` 取自 `.env.worker`），再以 `server/wrangler.toml` 部署 Worker `reversi`：custom domain `reversi.yanchen.app`、不開 workers.dev、靜態檔由 assets 回應、只有 `/api/*` 進 Worker 程式。repo 沒有 Cloudflare secrets，這一步在本機以 `wrangler login` 的帳號執行，不在 GitHub Actions。
+`npm run deploy:worker` SHALL 以 `vite build --mode worker` 建置到 `build-worker/`（資源路徑以 `/` 開頭、`VITE_REVERSI_API` 取自 `.env.worker`），再以 `server/wrangler.toml` 部署 Worker `reversi`：custom domain `reversi.yanchen.app`、不開 workers.dev、靜態檔由 assets 回應、只有 `/api/*` 與 `/media/*` 進 Worker 程式（`server/wrangler.toml` 的 `run_worker_first`）。repo 沒有 Cloudflare secrets，這一步在本機以 `wrangler login` 的帳號執行，不在 GitHub Actions。
 
 #### Scenario: Worker 建置（指令檢查）
 - **WHEN** 執行 `npm run build:worker` 與 `npx wrangler deploy --config server/wrangler.toml --dry-run`
 - **THEN** `build-worker/index.html` 引用 `/assets/`，打包綁定 `PLAYERS`、`ASSETS`、`LOBBY_ORIGIN`、`ALLOWED_ORIGINS`
+
+#### Scenario: 影片分段讀取（自動化測試 + 線上讀回）
+- **WHEN** 對 `/media/` 下的檔案送 `Range: bytes=0-99`
+- **THEN** `server/src/media.js` 的 `rangeAsset` 回 206、`Content-Range: bytes 0-99/<檔案大小>`、`Accept-Ranges: bytes`，內容 100 bytes；超出檔案大小回 416；多段範圍或格式不符回 200 整檔；不帶 Range 回 200 整檔並附 `Accept-Ranges: bytes`（`server/test/media.test.js`）。2026-12-08 部署後讀回 `reversi-promo.mp4`（2,106,624 B）與 `reversi-acceptance.mp4`（2,803,091 B）皆符合
 
 ### Requirement: 鎖檔可重現安裝
 repo SHALL 提交 `package-lock.json`，每個套件都有 `resolved` 與 `integrity`；本機與 `deploy.yml` 都以 `npm ci` 照鎖檔安裝。
