@@ -1,8 +1,12 @@
 # 黑白棋 (React Reversi)
 [![Deploy to GitHub Pages](https://github.com/yanchen184/react-reversi-game/actions/workflows/deploy.yml/badge.svg)](https://github.com/yanchen184/react-reversi-game/actions/workflows/deploy.yml)
-[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/yanchen184/react-reversi-game)
+[![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)](https://github.com/yanchen184/react-reversi-game)
 
 一款用React開發的經典黑白棋（奧賽羅）遊戲，支持玩家對戰和AI模式。
+
+![大廳帳號對局（桌機 1440×900）](docs/images/lobby-desktop.png)
+
+<img src="docs/images/lobby-mobile.png" alt="大廳帳號對局（手機 390×844）" width="260">
 
 ## 在線演示
 

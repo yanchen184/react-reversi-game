@@ -68,15 +68,38 @@
 
 | ID | 條件 | 狀態 |
 |----|------|------|
-| UX-1 | 手機 390 寬棋盤每格 ≥ 44px，桌機 ≥ 56px | 待驗 |
-| UX-2 | 所有按鈕、下拉、分頁高度 ≥ 44px | 待驗 |
-| UX-3 | 標出上一手；電腦落子位置用文字說明 | 待驗 |
-| UX-4 | 等電腦回應時顯示思考中，按鈕停用 | 待驗 |
-| UX-5 | 結算顯示勝負與比分，並提供「再來一局」「回大廳」 | 待驗 |
-| UX-6 | 載入、未登入、連線失敗都有說明文字與下一步按鈕 | 待驗 |
-| UX-7 | 1440 與 390 皆無橫向捲動、無元素遮擋或溢出 | 待驗 |
-| UX-8 | 棋格有可讀的 aria-label（座標＋狀態） | 待驗 |
-| UX-9 | /pixel-match 目標圖與實作截圖逐塊對齊 | 待驗 |
+| UX-1 | 手機 390 寬棋盤每格 ≥ 44px，桌機 ≥ 56px | ✅ 實測格寬：手機 45px、桌機 85px（roundtrip.json `turnFeedback.cellSize`） |
+| UX-2 | 所有按鈕、下拉、分頁高度 ≥ 44px | ✅ 測試掃模式分頁、大廳按鈕／下拉／輸入框、棋格，寬或高 < 44 的清單為空（`smallTargets: []`，兩種尺寸） |
+| UX-3 | 標出上一手；電腦落子位置用文字說明 | ✅ 上一手棋格有紅點，aria-label 為「C5 白子，上一手」；狀態列寫出電腦落點座標（05b-ai-replied.png） |
+| UX-4 | 等電腦回應時顯示思考中，按鈕停用 | ✅ 測試把落子 API 延遲 800ms，斷言狀態列「電腦思考中…」、投降鈕停用、可下格 0 個（`thinkingState`） |
+| UX-5 | 結算顯示勝負與比分，並提供「再來一局」「回大廳」 | ✅ 08-game-finished.png、09-resigned.png；按鈕為「再來一局（難度）」與「回大廳」，測試斷言兩者存在且回大廳連結正確 |
+| UX-6 | 載入、未登入、連線失敗都有說明文字與下一步按鈕 | ✅ 載入中顯示「正在確認大廳登入狀態…」；未登入有說明與「登入遊戲王大廳」（02）；連線失敗或錯票顯示說明與「重新連線」，按下後恢復（10-ui-tampered-ticket.png） |
+| UX-7 | 1440 與 390 皆無橫向捲動、無元素遮擋或溢出 | ✅ `noHorizontalScroll: true`；對局中棋盤底緣：桌機 831/900、手機 764/844，不必捲動 |
+| UX-8 | 棋格有可讀的 aria-label（座標＋狀態） | ✅ 例：「C1 可落子」「D4 白子」「C5 白子，上一手」 |
+| UX-9 | /pixel-match 目標圖與實作截圖逐塊對齊 | ⚠️ 桌機完成，見下方差異表；手機目標圖因 codex 產圖額度用完未產，改以 UX-1／2／7 的量化斷言把關 |
+
+截圖（桌機、手機各一組，檔名相同）：
+
+- 桌機：`C:\Users\user\orca\workspaces\react-reversi-game\cusk\docs\screenshots\acceptance\lobby\desktop\`
+- 手機：`C:\Users\user\orca\workspaces\react-reversi-game\cusk\docs\screenshots\acceptance\lobby\mobile\`
+- 目標圖：`C:\Users\user\orca\workspaces\react-reversi-game\cusk\docs\screenshots\acceptance\pixel-match\desktop-target.png`
+- 對齊後：`C:\Users\user\orca\workspaces\react-reversi-game\cusk\docs\screenshots\acceptance\pixel-match\desktop-actual.png`
+
+### 桌機 1440×900：目標圖 vs 實作
+
+| 區塊 | 結果 | 說明 |
+|------|------|------|
+| 棋盤寬度、上緣、中心 | ✅ | 每格 85px，與目標圖差 ≤ 2px |
+| 比分列、座標字 | ✅ | 座標 1.375rem／600，比分 1.25rem／700 |
+| 右欄標題、模式分頁、玩家卡、控制鈕 | ✅ | 右欄寬 307px、欄距 32px |
+| 棋盤下緣 | 刻意偏離 | 目標圖棋盤不是正方形，下緣差 9px；實作保持正方形 |
+| 整組水平位置 | 刻意偏離 | 目標圖整組偏右沒置中；實作左移 24px 保持置中 |
+| 版本號 | 刻意偏離 | 目標圖沒有，實作保留以便確認部署版本 |
+| 比分文字 | 刻意偏離 | 實作多帶難度（例：困難） |
+| 盤面、戰績數字 | 不比 | 依實際對局，目標圖是示意 |
+| 字重 | 刻意偏離 | 依系統字型 fallback，粗細略有差 |
+| 「登出大廳」用字 | 刻意偏離 | 目標圖寫「登出」；實作寫清楚是登出大廳帳號 |
+| 下拉與戰績字級 | 刻意偏離 | 比目標圖小約 1px，避免右欄換行 |
 
 ## 4. 正式站
 

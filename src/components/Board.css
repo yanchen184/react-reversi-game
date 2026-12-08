@@ -46,11 +46,21 @@
   margin-bottom: 40px;
 }
 
-/* 響應式設計 */
+/* 手機：拿掉座標、縮小外框，讓每格至少 44px */
 @media (max-width: 480px) {
   .board-coordinates,
   .board-container {
-    --cell-size: calc((100vw - 96px) / 8);
-    font-size: 0.8rem;
+    --cell-size: calc((100vw - 2 * var(--board-padding) - 7 * var(--cell-gap) - 12px) / 8);
+    --cell-gap: 1px;
+    --board-padding: 4px;
+  }
+
+  .board-coordinates,
+  .board-coordinates-numbers {
+    display: none;
+  }
+
+  .board-container {
+    margin-bottom: 16px;
   }
 }

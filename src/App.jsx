@@ -40,7 +40,7 @@ function App() {
       </div>
       
       <footer className="app-footer">
-        <p>&copy; 2025 黑白棋遊戲 | <a href="https://github.com/yanchen184/react-reversi-game" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+        <p>&copy; {new Date().getFullYear()} 黑白棋遊戲 | <a href="https://github.com/yanchen184/react-reversi-game" target="_blank" rel="noopener noreferrer">GitHub</a></p>
       </footer>
     </div>
   );

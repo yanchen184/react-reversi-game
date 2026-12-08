@@ -1,39 +1,39 @@
 import { useState, useEffect } from 'react';
 import './Cell.css';
 
-const Cell = ({ value, isValidMove, onClick }) => {
+const PIECE_LABELS = { black: '黑子', white: '白子' };
+
+const describe = (coord, value, isValidMove, isLastMove) => {
+  const state = value ? PIECE_LABELS[value] : isValidMove ? '可落子' : '空格';
+  return `${coord} ${state}${isLastMove ? '，上一手' : ''}`;
+};
+
+const Cell = ({ coord, value, isValidMove, isLastMove, onClick }) => {
   const [animate, setAnimate] = useState(false);
   const [prevValue, setPrevValue] = useState(value);
 
-  // 檢測棋子顏色變化，並添加翻轉動畫
+  // 棋子顏色改變時播放翻面動畫
   useEffect(() => {
     if (prevValue !== value && prevValue !== null && value !== null) {
       setAnimate(true);
-      
-      // 動畫結束後移除動畫類
-      const timer = setTimeout(() => {
-        setAnimate(false);
-      }, 500);
-      
+      const timer = setTimeout(() => setAnimate(false), 500);
       return () => clearTimeout(timer);
     }
-    
     setPrevValue(value);
   }, [value, prevValue]);
 
-  // 根據棋子值決定類名
-  const getPieceClassName = () => {
-    if (!value) return '';
-    return `piece ${value} ${animate ? 'animated' : ''}`;
-  };
+  const classes = ['cell', isValidMove && 'valid-move', isLastMove && 'last-move'].filter(Boolean).join(' ');
 
   return (
-    <div 
-      className={`cell ${isValidMove ? 'valid-move' : ''}`}
+    <button
+      type="button"
+      className={classes}
       onClick={onClick}
+      aria-label={describe(coord, value, isValidMove, isLastMove)}
+      aria-disabled={!isValidMove}
     >
-      {value && <div className={getPieceClassName()}></div>}
-    </div>
+      {value && <span className={`piece ${value}${animate ? ' animated' : ''}`} aria-hidden="true" />}
+    </button>
   );
 };
 

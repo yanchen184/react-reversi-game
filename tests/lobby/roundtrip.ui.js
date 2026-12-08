@@ -96,9 +96,11 @@ async function pressCell(target) {
 /** 從真實畫面點（手機為觸控）第一個可下的位置，直到這局結束；每一步都等服務端回應並記下耗時。 */
 async function playToEnd(page, shotEvery) {
   const timings = [];
-  while ((await board(page).getAttribute('data-match-status')) === 'playing') {
-    const target = page.locator('.lobby-board .cell.valid-move').first();
-    await expect(target).toBeVisible();
+  const target = page.locator('.lobby-board .cell.valid-move').first();
+  const finished = page.locator('[data-testid="lobby-board"]:not([data-match-status="playing"])');
+  for (;;) {
+    await expect(target.or(finished)).toBeVisible();
+    if (!(await target.isVisible())) break;
     const response = page.waitForResponse((res) => res.url().endsWith('/api/matches/current/moves'));
     const started = Date.now();
     await pressCell(target);
@@ -159,10 +161,33 @@ test('LOBBY-UI 黑白棋大廳帳號：登入、完整對局、身分權限、�
   await page.getByTestId('lobby-new-game').click();
   expect((await started).status()).toBe(200);
   await expect(board(page)).toHaveAttribute('data-match-status', 'playing');
+  await expect(page.getByTestId('lobby-turn')).toHaveText('你執黑先下，點有小圓點的格子落子。');
   await shot(page, '05-match-started');
   const firstMove = page.waitForResponse((res) => res.url().endsWith('/api/matches/current/moves'));
+  // 伺服器回應延遲時：狀態列顯示思考中、按鈕停用、棋盤不可再點
+  await page.route(`${API_ORIGIN}/api/matches/current/moves`, async (route) => { await new Promise((r) => setTimeout(r, 800)); await route.continue(); });
   await pressCell(page.locator('.lobby-board .cell.valid-move').first());
+  await expect(page.getByTestId('lobby-turn')).toHaveText('電腦思考中…');
+  await expect(page.getByTestId('lobby-resign')).toBeDisabled();
+  await expect(page.locator('.lobby-board .cell.valid-move')).toHaveCount(0);
+  checks.thinkingState = { text: '電腦思考中…', resignDisabled: true, validMovesWhileBusy: 0 };
   expect((await firstMove).status()).toBe(200);
+  await page.unroute(`${API_ORIGIN}/api/matches/current/moves`);
+  // 電腦回應後：狀態列寫出電腦落子座標，棋盤紅點標在同一格
+  await expect(page.getByTestId('lobby-turn')).toHaveText(/^電腦下在 [A-H][1-8]/);
+  const aiCoord = (await page.getByTestId('lobby-turn').textContent()).match(/[A-H][1-8]/)[0];
+  await expect(page.locator('.lobby-board .cell.last-move')).toHaveCount(1);
+  await expect(page.locator('.lobby-board .cell.last-move')).toHaveAttribute('aria-label', `${aiCoord} 白子，上一手`);
+  const smallTargets = await page.locator('.mode-tabs button, .lobby-match button, .lobby-match select, .lobby-match input, .lobby-board .cell').evaluateAll((els) =>
+    els.filter((el) => el.offsetParent !== null).map((el) => ({ tag: el.tagName, text: el.textContent.trim().slice(0, 12), ...el.getBoundingClientRect().toJSON() }))
+      .filter((rect) => rect.height < 44 || rect.width < 44).map(({ tag, text, width, height }) => ({ tag, text, width, height })));
+  expect(smallTargets).toEqual([]);
+  // 對局中整個棋盤要在第一屏內，不必捲動才能下底排
+  const boardBottom = await page.locator('.lobby-board .board').evaluate((el) => Math.ceil(el.getBoundingClientRect().bottom));
+  expect(boardBottom).toBeLessThanOrEqual(viewport.height);
+  const cellSize = await page.locator('.lobby-board .cell').first().evaluate((el) => Math.round(el.getBoundingClientRect().width));
+  checks.turnFeedback = { aiCoord, lastMoveMarked: true, smallTargets, cellSize, boardBottom, viewportHeight: viewport.height };
+  await shot(page, '05b-ai-replied');
   const before = await apiCall(page, '/api/me', { authorization: `Bearer ${await ticketOf(page)}` });
   await page.reload();
   await expect(panel(page)).toHaveAttribute('data-status', 'signed-in');
@@ -215,16 +240,20 @@ test('LOBBY-UI 黑白棋大廳帳號：登入、完整對局、身分權限、�
   expect(finished.body.stats.played).toBe(1);
   expect(finished.body.stats[key]).toBe(1);
   await expect(page.getByTestId('lobby-stats')).toContainText('戰績：1 局');
+  await expect(page.getByTestId('lobby-rematch')).toBeVisible();
+  await expect(page.getByTestId('lobby-back')).toHaveAttribute('href', LOBBY_ORIGIN);
+  await expect(page.getByTestId('lobby-turn')).toHaveCount(0);
   await shot(page, '08-game-finished');
   const finishedMove = await apiCall(page, '/api/matches/current/moves', { authorization: `Bearer ${await ticketOf(page)}`, method: 'POST', body: { matchId, row: 0, col: 0 } });
   expect(finishedMove).toMatchObject({ status: 409, body: { error: '這局已經結束' } });
   checks.fullGame = { clickedMoves: timings.length + 1, moveResponse: summary(timings), result: finished.body.match.result, stats: finished.body.stats, moveAfterEnd: finishedMove, noHorizontalScroll: await noHorizontalScroll(page) };
   expect(checks.fullGame.noHorizontalScroll).toBe(true);
 
-  // 5. 第二局開局後認輸，記一敗
-  await page.getByTestId('lobby-difficulty').selectOption('medium');
-  await page.getByTestId('lobby-new-game').click();
+  // 5. 結算卡「再來一局」沿用同難度開新局，開局後認輸，記一敗
+  await page.getByTestId('lobby-rematch').click();
   await expect(board(page)).toHaveAttribute('data-match-status', 'playing');
+  await expect(page.getByTestId('lobby-score')).toContainText('難度 簡單');
+  await expect(page.getByTestId('lobby-result-card')).toHaveCount(0);
   await page.getByTestId('lobby-resign').click();
   await expect(page.getByTestId('lobby-result')).toHaveAttribute('data-outcome', 'loss');
   await expect(page.getByTestId('lobby-result')).toContainText('你已認輸');
