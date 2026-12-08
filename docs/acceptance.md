@@ -76,16 +76,36 @@
 | UX-6 | 載入、未登入、連線失敗都有說明文字與下一步按鈕 | ✅ 載入中顯示「正在確認大廳登入狀態…」；未登入有說明與「登入遊戲王大廳」（02）；連線失敗或錯票顯示說明與「重新連線」，按下後恢復（10-ui-tampered-ticket.png） |
 | UX-7 | 1440 與 390 皆無橫向捲動、無元素遮擋或溢出 | ✅ `noHorizontalScroll: true`；對局中棋盤底緣：桌機 831/900、手機 764/844，不必捲動 |
 | UX-8 | 棋格有可讀的 aria-label（座標＋狀態） | ✅ 例：「C1 可落子」「D4 白子」「C5 白子，上一手」 |
-| UX-9 | /pixel-match 目標圖與實作截圖逐塊對齊 | ⚠️ 桌機完成，見下方差異表；手機目標圖因 codex 產圖額度用完未產，改以 UX-1／2／7 的量化斷言把關 |
+| UX-9 | /pixel-match 目標圖與實作截圖逐塊對齊 | ⚠️ 桌機大廳進入、桌機對局完成，見下方差異表；桌機結算、手機進入／對局／結算的目標圖尚未產出，手機以 UX-1／2／7 的量化斷言把關 |
 
 截圖（桌機、手機各一組，檔名相同）：
 
 - 桌機：`C:\Users\user\orca\workspaces\react-reversi-game\cusk\docs\screenshots\acceptance\lobby\desktop\`
 - 手機：`C:\Users\user\orca\workspaces\react-reversi-game\cusk\docs\screenshots\acceptance\lobby\mobile\`
-- 目標圖：`C:\Users\user\orca\workspaces\react-reversi-game\cusk\docs\screenshots\acceptance\pixel-match\desktop-target.png`
-- 對齊後：`C:\Users\user\orca\workspaces\react-reversi-game\cusk\docs\screenshots\acceptance\pixel-match\desktop-actual.png`
+- 對局目標圖與實作：`docs/screenshots/acceptance/pixel-match/desktop-target.png`、`desktop-actual.png`
+- 大廳進入目標圖與實作：`docs/screenshots/acceptance/pixel-match/desktop-entry-target.png`、`desktop-entry-actual.png`
 
-### 桌機 1440×900：目標圖 vs 實作
+實作截圖是 1440×900 viewport，API 與大廳 SDK 以 Playwright route 回固定資料（玩家暱稱、3 局 2 勝 1 敗）。目標圖 1586×992，量測時乘 0.908 換到 1440 座標。
+
+### 桌機 1440×900 大廳進入：目標圖 vs 實作
+
+上一局已結束時，進入畫面顯示開局前的淡化棋盤與提示，不再顯示上一局的結果卡（修正 V-1）。手機版不顯示預覽棋盤。
+
+| 區塊 | 目標圖 | 實作 | 結果 |
+|------|------|------|------|
+| 「尚未開局」字塊 | 99×23px | 98×22px（1.625rem／700） | ✅ |
+| 提示框寬×高 | 549×71px | 552×70px | ✅ |
+| 提示框距棋盤左緣、上緣 | 83px、323px | 81px、323px | ✅ |
+| 提示文字寬 | 466px | 460px（1.9375rem／700） | ✅ 字級差 0.4px |
+| 棋盤外框寬、上緣 | 715px、115px | 714px、114px | ✅ |
+| 右欄玩家卡、開新局鈕上下緣 | 191–379、480–531px | 188–376、481–531px | ✅ |
+| 整組水平位置 | 棋盤左緣 227px | 204px | 刻意偏離，同對局畫面保持置中 |
+| 棋盤淡化色 | 格 (122,180,124)、框 (89,126,87) | 格 (115,181,115)、框 (101,146,101) | 刻意偏離，整塊棋盤 opacity 0.6，不另調外框色 |
+| 版本號、字重 | | | 刻意偏離，理由同對局畫面 |
+
+### 桌機 1440×900 對局：目標圖 vs 實作
+
+本輪重截後與前一輪實作比對：棋盤外框、頁尾差異像素 0，右欄只差玩家名稱與戰績數字。
 
 | 區塊 | 結果 | 說明 |
 |------|------|------|
@@ -135,7 +155,7 @@
 
 | # | 問題 | 影片位置 |
 |---|------|------|
-| V-1 | 從大廳進入時，開新局前先顯示上一局已結束的棋盤與結果卡 | 宣傳片 0:10–0:12 |
+| V-1 | 從大廳進入時，開新局前先顯示上一局已結束的棋盤與結果卡（已修：改顯示開局前預覽，影片尚未重錄） | 宣傳片 0:10–0:12 |
 | V-2 | 手機 390×844 終局時，結果卡把棋盤往下推，最後一列與邊框超出第一屏（頁高 887 > 844） | 手機錄影終局段（未剪進宣傳片） |
 | V-3 | 手機按「回大廳」到大廳出現約 10 秒，桌機約 4 秒 | 手機錄影結尾 |
 

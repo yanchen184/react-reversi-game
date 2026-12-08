@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import Board from './Board';
-import { BLACK, WHITE, countPieces, getValidMoves, makeMove } from '../utils/gameUtils';
+import { BLACK, WHITE, countPieces, getValidMoves, initializeBoard, makeMove } from '../utils/gameUtils';
 import {
   LOBBY_ORIGIN,
   describeError,
@@ -16,6 +16,11 @@ import './LobbyMatch.css';
 
 const DIFFICULTY_LABELS = { easy: '簡單', medium: '中等', hard: '困難', hell: '地獄' };
 const OUTCOME_LABELS = { win: '你贏了', loss: '電腦獲勝', draw: '平手' };
+
+const PREVIEW_BOARD = initializeBoard();
+
+/** 進入時只接續進行中的對局；上一局已結束就回到開局前畫面，結果留在戰績裡。 */
+const onlyPlayingMatch = (me) => (me.match?.status === 'playing' ? me : { ...me, match: null });
 
 const coordOf = ({ row, col }) => `${String.fromCharCode(65 + col)}${row + 1}`;
 
@@ -53,7 +58,7 @@ const LobbyMatch = () => {
         setStatus('signed-out');
         return;
       }
-      setData(await fetchMe());
+      setData(onlyPlayingMatch(await fetchMe()));
       setStatus('signed-in');
     } catch (err) {
       setError(describeError(err));
@@ -172,6 +177,16 @@ const LobbyMatch = () => {
                   再來一局（{DIFFICULTY_LABELS[match.difficulty]}）
                 </button>
                 <a className="lobby-secondary" data-testid="lobby-back" href={LOBBY_ORIGIN}>回大廳</a>
+              </div>
+            </div>
+          )}
+
+          {!match && (
+            <div className="lobby-board lobby-board-preview" data-testid="lobby-board-preview">
+              <p className="lobby-score">尚未開局</p>
+              <div className="lobby-preview-stage" inert="">
+                <Board board={PREVIEW_BOARD} validMoves={[]} onCellClick={() => {}} />
+                <p className="lobby-preview-hint">選好電腦難度，按「開新局」開始</p>
               </div>
             </div>
           )}
