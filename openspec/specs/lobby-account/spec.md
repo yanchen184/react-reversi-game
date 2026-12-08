@@ -73,6 +73,25 @@
 - **WHEN** 對局中重新整理，或登出後再登入
 - **THEN** 對局與戰績與服務端一致
 
+### Requirement: 對局畫面回饋
+大廳對局畫面 SHALL 讓玩家隨時知道輪到誰、電腦下在哪、局是否結束：上一手棋格標紅點，棋格用 aria-label 寫出座標與狀態；送出落子後到伺服器回應前，狀態列顯示「電腦思考中…」且停用落子與認輸；終局或認輸後顯示結果卡，提供「再來一局（難度）」與「回大廳」。按鈕、下拉與棋格的可點區 SHALL 至少 44px；寬度 ≥ 900px 時棋盤在左欄、控制在右欄，手機對局中棋盤 SHALL 完整落在第一屏。
+
+#### Scenario: 思考中（LOBBY-UI `thinkingState`）
+- **WHEN** 玩家落子且伺服器回應延遲 800 ms
+- **THEN** 狀態列為「電腦思考中…」，認輸鈕停用，可落子格為 0
+
+#### Scenario: 上一手與電腦落點（LOBBY-UI）
+- **WHEN** 電腦回應一手
+- **THEN** 該格有紅點、aria-label 含「上一手」，狀態列寫出電腦落點座標
+
+#### Scenario: 結果卡（LOBBY-UI）
+- **WHEN** 對局終局或認輸
+- **THEN** 顯示勝負，以及「再來一局（難度）」與連到大廳的「回大廳」
+
+#### Scenario: 可點區與版面（LOBBY-UI，桌機 1280、手機 390）
+- **WHEN** 掃描模式分頁、大廳按鈕、下拉、輸入框與棋格
+- **THEN** 寬或高小於 44px 的清單為空，無橫向捲動，手機對局中棋盤底緣在視窗內
+
 ### Requirement: 登出
 按「登出大廳」SHALL 清除大廳 session；之後重新整理仍是未登入，大廳不再簽發票證。
 
@@ -104,7 +123,7 @@
 | 地獄難度耗時 | `roundtrip.json` 的 `hellInWorker`（wrangler dev 本機 workerd） | 29 步，中位數 50 ms、最長 162 ms（含網路與驗票）；Cloudflare 上的 CPU 時間未量測 |
 | Worker 打包 | `npx wrangler deploy --config server/wrangler.toml --dry-run` | 通過 |
 | 未設定服務端時不變 | `npm run e2e` | 25 項通過 |
-| PROD-UI 正式網站 | `npm run test:prod`（`tests/prod/`，桌機 1440、手機 390，`ENTRY=card`），截圖與 `acceptance.json` 在 `docs/screenshots/prod/<desktop\|mobile>/` | 2026-12-08 正式站通過：大廳 game-lobby `0d95ae9`（卡片 live）、Worker `reversi` 版本 `9c41b12d`（`d8690ad`）；easy 難度 31 步，每步回應中位數 231 ms（桌機）、252 ms（手機） |
+| PROD-UI 正式網站 | `npm run test:prod`（`tests/prod/`，桌機 1440、手機 390，`ENTRY=card`），截圖與 `acceptance.json`（不含 email，登入截圖遮住 email 欄）在 `docs/screenshots/acceptance/prod/<desktop\|mobile>/` | 2026-12-08 正式站通過：Worker `reversi` 版本 `d4b4d6e6`（v1.1.0）；桌機 30 手、手機 31 手，每步回應中位數 186 ms、199 ms；地獄 29 手中位數 216 ms、最長 697 ms；重新整理後戰績與結果卡仍在 |
 
 - 過期票證只有單元測試。
 - `test:lobby` 需要 game-lobby 原始碼（`LOBBY_DIR`），不在 PR CI 內。

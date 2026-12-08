@@ -1,6 +1,6 @@
 /**
  * 正式站驗收：game.yanchen.app 登入 → 點黑白棋卡片 → reversi.yanchen.app 以大廳身分完整對局 → 登出。
- * 用 PROD_EMAIL／PROD_PASSWORD 這個已存在的正式大廳帳號從畫面登入；帳號 email 寫在 acceptance.json。
+ * 用 PROD_EMAIL／PROD_PASSWORD 這個已存在的正式大廳帳號從畫面登入；acceptance.json 與截圖不含 email。
  * ENTRY=direct 時不點卡片、直接開遊戲網址（卡片仍是整備中時使用）。
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -17,11 +17,11 @@ test('PROD-UI 黑白棋正式站：大廳登入、點卡片、完整對局、登
   const { hasTouch, viewport } = testInfo.project.use;
   const dir = `${SCREENSHOT_DIR}/${project}`;
   mkdirSync(dir, { recursive: true });
-  const shot = async (target, name) => {
+  const shot = async (target, name, mask = []) => {
     await target.waitForTimeout(500);
-    await target.screenshot({ path: `${dir}/${name}.png`, fullPage: true });
+    await target.screenshot({ path: `${dir}/${name}.png`, fullPage: true, mask });
   };
-  const evidence = { project, viewport, entry: ENTRY, lobby: LOBBY_ORIGIN, game: GAME_ORIGIN, account: ACCOUNT.email, at: new Date().toISOString(), checks: {} };
+  const evidence = { project, viewport, entry: ENTRY, lobby: LOBBY_ORIGIN, game: GAME_ORIGIN, account: ACCOUNT.name, at: new Date().toISOString(), checks: {} };
   const { checks } = evidence;
 
   // 1. 大廳登入
@@ -32,7 +32,7 @@ test('PROD-UI 黑白棋正式站：大廳登入、點卡片、完整對局、登
   await expect(page).toHaveURL(/\/login(\.html)?\?return=/);
   await page.locator('#form-login input[name=email]').fill(ACCOUNT.email);
   await page.locator('#form-login input[name=password]').fill(PASSWORD);
-  await shot(page, '02-lobby-login');
+  await shot(page, '02-lobby-login', [page.locator('#form-login input[name=email]')]);
   await page.locator('#form-login button[type=submit]').click();
   await page.waitForURL((url) => !url.pathname.startsWith('/login'));
   await expect(page.locator('#account-name')).toHaveText(ACCOUNT.name);
