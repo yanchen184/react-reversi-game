@@ -2,13 +2,14 @@
  * 大廳帳號端對端實測：大廳原始碼（LOBBY_DIR，wrangler dev）＋黑白棋 Worker 與 Durable Object（wrangler dev）＋真實畫面。
  * 每個 project（桌機、手機）的截圖與 roundtrip.json 寫到 SCREENSHOT_DIR/<project>。
  */
+import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { BLACK, getValidMoves } from '../../src/utils/gameUtils.js';
 import { API_ORIGIN, GAME_BASE, LOBBY_DIR, LOBBY_ORIGIN, SCREENSHOT_DIR } from './lobbyTarget.js';
 
-const PASSWORD = 'reversi-lobby-2026';
+const PASSWORD = process.env.LOBBY_TEST_PASSWORD ?? `Test-${randomUUID()}`;
 const lobbyCommit = () => execFileSync('git', ['-C', LOBBY_DIR, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 
 let shotDir = SCREENSHOT_DIR;
