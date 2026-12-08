@@ -17,11 +17,11 @@ export default defineConfig({
   use: {
     baseURL: GAME_BASE,
     actionTimeout: 30_000,
-    viewport: { width: 1280, height: 900 },
+    viewport: { width: 1440, height: 900 },
     locale: 'zh-TW',
   },
   projects: [
-    { name: 'desktop', use: { viewport: { width: 1280, height: 900 } } },
+    { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
     { name: 'mobile', use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 } },
   ],
   // 大廳 wrangler.toml 綁 custom domain，--local-upstream 讓 request.url 維持 localhost，才會套用大廳的 localhost 來源規則

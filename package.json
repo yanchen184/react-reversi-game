@@ -1,6 +1,6 @@
 {
   "name": "react-reversi-game",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "homepage": "https://yanchen184.github.io/react-reversi-game",
   "dependencies": {
@@ -21,7 +21,8 @@
     "predeploy": "npm run build",
     "deploy": "gh-pages -d build",
     "build:worker": "vite build --mode worker",
-    "deploy:worker": "npm run build:worker && wrangler deploy --config server/wrangler.toml"
+    "deploy:worker": "npm run build:worker && wrangler deploy --config server/wrangler.toml",
+    "selfplay": "node scripts/selfplay.mjs --games 400 --hell-games 40 --out docs/selfplay.json"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

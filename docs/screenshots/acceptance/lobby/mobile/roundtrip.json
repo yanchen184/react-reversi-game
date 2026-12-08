@@ -1,0 +1,166 @@
+{
+  "run": "mxeeqruh-mobile",
+  "project": "mobile",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "lobby": {
+    "origin": "http://localhost:18799",
+    "source": "game-lobby（wrangler dev）",
+    "commit": "71aa9d31039c062f8d690cf7dcf22b8f0d3f109e"
+  },
+  "api": {
+    "origin": "http://localhost:18793",
+    "source": "server/（wrangler dev，Worker＋Durable Object）"
+  },
+  "checks": {
+    "returnTarget": {
+      "requested": "http://localhost:14174/react-reversi-game/",
+      "landed": "http://localhost:18799/",
+      "lobbyHome": true
+    },
+    "login": {
+      "lobbySession": "阿明",
+      "playerName": "阿明"
+    },
+    "thinkingState": {
+      "text": "電腦思考中…",
+      "resignDisabled": true,
+      "validMovesWhileBusy": 0
+    },
+    "turnFeedback": {
+      "aiCoord": "C5",
+      "lastMoveMarked": true,
+      "smallTargets": [],
+      "cellSize": 45,
+      "boardBottom": 764,
+      "viewportHeight": 844
+    },
+    "reloadKeepsMatch": {
+      "matchId": "230c60dd-34c5-40f1-b24b-1077ae3b0403",
+      "moves": 2,
+      "same": true
+    },
+    "identity": {
+      "otherAccountMove": {
+        "status": 409,
+        "body": {
+          "error": "對局已不存在或已被取代"
+        }
+      },
+      "otherAccountResign": {
+        "status": 409,
+        "body": {
+          "error": "對局已不存在或已被取代"
+        }
+      },
+      "nameFromRequestIgnored": {
+        "id": "a3746ac7-556a-419d-8879-87e413e79bd7",
+        "name": "小美"
+      },
+      "ownerMatchUnchanged": true
+    },
+    "fullGame": {
+      "clickedMoves": 30,
+      "moveResponse": {
+        "count": 29,
+        "minMs": 69,
+        "medianMs": 77,
+        "maxMs": 92
+      },
+      "result": {
+        "winner": "tie",
+        "outcome": "draw",
+        "black": 32,
+        "white": 32,
+        "resigned": false
+      },
+      "stats": {
+        "played": 1,
+        "wins": 0,
+        "losses": 0,
+        "draws": 1
+      },
+      "moveAfterEnd": {
+        "status": 409,
+        "body": {
+          "error": "這局已經結束"
+        }
+      },
+      "noHorizontalScroll": true
+    },
+    "resign": {
+      "stats": {
+        "played": 2,
+        "wins": 0,
+        "losses": 1,
+        "draws": 1
+      },
+      "result": {
+        "winner": "white",
+        "outcome": "loss",
+        "black": 2,
+        "white": 2,
+        "resigned": true
+      }
+    },
+    "badTickets": {
+      "missing": {
+        "status": 401,
+        "body": {
+          "error": "缺少大廳票證"
+        }
+      },
+      "garbage": {
+        "status": 401,
+        "body": {
+          "error": "票證格式錯誤"
+        }
+      },
+      "tamperedSignature": {
+        "status": 401,
+        "body": {
+          "error": "票證簽章無效"
+        }
+      },
+      "swappedAccount": {
+        "status": 401,
+        "body": {
+          "error": "票證簽章無效"
+        }
+      },
+      "otherGame": {
+        "status": 401,
+        "body": {
+          "error": "票證不是給這款遊戲的"
+        }
+      },
+      "unknownKey": {
+        "status": 401,
+        "body": {
+          "error": "找不到對應的大廳公鑰"
+        }
+      },
+      "replayed": {
+        "status": 401,
+        "body": {
+          "error": "票證已使用過"
+        }
+      }
+    },
+    "uiBadTicket": {
+      "shown": "票證簽章無效",
+      "retrySignedIn": true
+    },
+    "logout": {
+      "session": {
+        "user": null
+      },
+      "ticketStatus": 401
+    },
+    "relogin": {
+      "stats": "戰績：2 局 0 勝 1 敗 1 和"
+    }
+  }
+}

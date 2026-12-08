@@ -2,7 +2,7 @@ import Cell from './Cell';
 import './Board.css';
 import { BOARD_SIZE } from '../utils/gameUtils';
 
-const Board = ({ board, validMoves, onCellClick }) => {
+const Board = ({ board, validMoves, onCellClick, lastMove = null }) => {
   // 將有效移動轉換為映射，以便更快地查找
   const validMovesMap = validMoves.reduce((map, move) => {
     const key = `${move.row}-${move.col}`;
@@ -41,13 +41,15 @@ const Board = ({ board, validMoves, onCellClick }) => {
             ))}
           </div>
           
-          <div className="board">
+          <div className="board" role="group" aria-label="棋盤">
             {board.map((row, rowIndex) => 
               row.map((cell, colIndex) => (
-                <Cell 
+                <Cell
                   key={`${rowIndex}-${colIndex}`}
+                  coord={`${letters[colIndex]}${rowIndex + 1}`}
                   value={cell}
                   isValidMove={isValidMove(rowIndex, colIndex)}
+                  isLastMove={lastMove?.row === rowIndex && lastMove?.col === colIndex}
                   onClick={() => onCellClick(rowIndex, colIndex)}
                 />
               ))

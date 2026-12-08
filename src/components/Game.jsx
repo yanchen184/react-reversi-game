@@ -35,6 +35,7 @@ const Game = () => {
   const [currentPlayer, setCurrentPlayer] = useState(BLACK); // 黑方先手
   const [gameMode, setGameMode] = useState('ai'); // 默認為 AI 模式
   const [difficulty, setDifficulty] = useState('medium'); // 默認中等難度
+  const [lastMove, setLastMove] = useState(null);
 
   const validMoves = useMemo(() => getValidMoves(board, currentPlayer), [board, currentPlayer]);
   const isOver = useMemo(() => isGameOver(board), [board]);
@@ -52,6 +53,7 @@ const Game = () => {
       if (thinking) {
         const move = AI_MOVES[difficulty](board, currentPlayer);
         setBoard(makeMove(board, move.row, move.col, currentPlayer));
+        setLastMove(move);
       }
       setCurrentPlayer(getOpponentColor(currentPlayer));
     };
@@ -68,6 +70,7 @@ const Game = () => {
     }
 
     setBoard(makeMove(board, row, col, currentPlayer));
+    setLastMove({ row, col });
     setCurrentPlayer(getOpponentColor(currentPlayer));
   };
 
@@ -77,6 +80,7 @@ const Game = () => {
   // 重新開始遊戲
   const startNewGame = () => {
     setBoard(initializeBoard());
+    setLastMove(null);
     setCurrentPlayer(BLACK);
   };
 
@@ -111,6 +115,7 @@ const Game = () => {
         board={board}
         validMoves={validMoves}
         onCellClick={handleCellClick}
+        lastMove={lastMove}
       />
       
       <Controls 

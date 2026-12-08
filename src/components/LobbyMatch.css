@@ -34,6 +34,7 @@
 
 .lobby-field input,
 .lobby-field select {
+  min-height: 44px;
   padding: 6px 10px;
   border: 1px solid #ccc;
   border-radius: 8px;
@@ -47,8 +48,13 @@
 
 .lobby-primary,
 .lobby-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   padding: 8px 16px;
   border-radius: 8px;
+  text-decoration: none;
   font-size: 1rem;
   cursor: pointer;
 }
@@ -63,6 +69,13 @@
   border: 1px solid #999;
   background: #fff;
   color: #333;
+}
+
+.lobby-secondary.lobby-danger {
+  border-color: #e57373;
+  background: #fdecea;
+  color: #b71c1c;
+  font-weight: 600;
 }
 
 .lobby-primary:active,
@@ -106,4 +119,231 @@
 
 .lobby-note {
   color: #666;
+}
+
+.lobby-turn {
+  min-height: 1.5em;
+  margin: 0;
+  color: #333;
+  font-weight: 600;
+}
+
+.lobby-turn[data-busy='true'] {
+  color: #666;
+}
+
+.lobby-result-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  background: #e8f5e9;
+}
+
+.lobby-result-card .lobby-result {
+  margin: 0;
+}
+
+.lobby-result-card .lobby-result[data-outcome='loss'] {
+  color: #b71c1c;
+}
+
+.lobby-result-card:has([data-outcome='loss']) {
+  background: #fdecea;
+}
+
+.lobby-result-card:has([data-outcome='draw']) {
+  background: #f1f1f1;
+}
+
+.lobby-result-card .lobby-result[data-outcome='draw'] {
+  color: #333;
+}
+
+.lobby-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* 手機：對局中棋盤要完整落在第一屏，上方卡片壓成一行 */
+@media (max-width: 480px) {
+  .lobby-match {
+    gap: 8px;
+  }
+
+  .lobby-card {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .lobby-field {
+    gap: 6px;
+    font-size: 0.9rem;
+  }
+
+  .lobby-player .lobby-field input {
+    width: 7em;
+  }
+
+  .lobby-stats {
+    font-size: 0.9rem;
+  }
+
+  .lobby-primary,
+  .lobby-secondary {
+    padding: 8px 12px;
+    font-size: 0.95rem;
+  }
+
+  .lobby-board {
+    gap: 4px;
+  }
+
+  .lobby-score,
+  .lobby-turn {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .lobby-result-card {
+    padding: 10px;
+  }
+}
+
+/* 寬螢幕對局中：左欄棋盤，右欄標題、模式分頁、玩家與控制卡；棋盤依視窗高度放大且整個落在第一屏 */
+@media (min-width: 900px) {
+  .app:has(.lobby-board) {
+    display: grid;
+    grid-template-columns: auto 307px;
+    grid-template-rows: repeat(6, auto) 1fr;
+    justify-content: center;
+    align-items: start;
+    column-gap: 32px;
+    padding-top: 16px;
+  }
+
+  .app:has(.lobby-board) .game-container,
+  .app:has(.lobby-board) .lobby-match {
+    display: contents;
+  }
+
+  .app:has(.lobby-board) > :not(.game-container, .app-footer),
+  .app:has(.lobby-board) .lobby-match > :not(.lobby-board) {
+    grid-column: 2;
+  }
+
+  .app:has(.lobby-board) .lobby-board {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    gap: 12px 0;
+  }
+
+  .app:has(.lobby-board) .lobby-board > :not(.lobby-score, .lobby-turn) {
+    grid-column: 1 / -1;
+  }
+
+  .app:has(.lobby-board) .lobby-score {
+    margin: 0 0 12px;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .app:has(.lobby-board) .lobby-turn {
+    margin: 0 0 12px 16px;
+    padding-left: 16px;
+    border-left: 1px solid #bbb;
+    font-size: 1.25rem;
+  }
+
+  .app:has(.lobby-board) .app-footer {
+    grid-column: 1 / -1;
+  }
+
+  .app:has(.lobby-board) .app-header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0 0 12px;
+    padding-top: 40px;
+    text-align: left;
+  }
+
+  .app:has(.lobby-board) .app-title,
+  .app:has(.lobby-board) .app-version {
+    margin: 0;
+  }
+
+  .app:has(.lobby-board) .mode-tabs {
+    margin-bottom: 28px;
+  }
+
+  .app:has(.lobby-board) .lobby-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    margin-bottom: 26px;
+    padding: 19px 16px;
+    font-size: 1.125rem;
+  }
+
+  .app:has(.lobby-board) .lobby-field {
+    justify-content: space-between;
+  }
+
+  .app:has(.lobby-board) .lobby-field input {
+    width: 10em;
+  }
+
+  .app:has(.lobby-board) .app-title {
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: #111;
+  }
+
+  .app:has(.lobby-board) .mode-tabs button {
+    padding: 8px 24px;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .app:has(.lobby-board) .lobby-field input,
+  .app:has(.lobby-board) .lobby-field select {
+    min-height: 44px;
+    font-size: 1.125rem;
+  }
+
+  .app:has(.lobby-board) .lobby-primary,
+  .app:has(.lobby-board) .lobby-secondary {
+    min-height: 50px;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .app:has(.lobby-board) .lobby-result-card {
+    margin-bottom: 16px;
+  }
+
+  .app:has(.lobby-board) .board-coordinates,
+  .app:has(.lobby-board) .board-container {
+    --cell-size: min(85px, calc((100vh - 216px) / 8));
+  }
+
+  .app:has(.lobby-board) .board-coordinates,
+  .app:has(.lobby-board) .board-coordinates-numbers {
+    font-size: 1.375rem;
+    font-weight: 600;
+    color: #111;
+  }
+
+  .app:has(.lobby-board) .board-container {
+    margin-bottom: 0;
+  }
 }

@@ -61,7 +61,23 @@
   }
   
   .app {
-    padding: 10px;
+    padding: 8px 6px;
+  }
+
+  .app-header {
+    margin-bottom: 8px;
+  }
+
+  .app-title {
+    margin-bottom: 2px;
+  }
+
+  .app-version {
+    margin-bottom: 0;
+  }
+
+  .mode-tabs {
+    margin-bottom: 12px;
   }
 }
 .mode-tabs {
@@ -71,6 +87,7 @@
 }
 
 .mode-tabs button {
+  min-height: 44px;
   padding: 8px 18px;
   border: 1px solid #999;
   border-radius: 999px;
@@ -78,6 +95,10 @@
   color: #333;
   font-size: 1rem;
   cursor: pointer;
+}
+
+.mode-tabs button:active {
+  transform: scale(0.97);
 }
 
 .mode-tabs button.active {

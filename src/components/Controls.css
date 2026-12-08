@@ -17,6 +17,7 @@
 }
 
 .game-button {
+  min-height: 44px;
   padding: 10px 15px;
   border: none;
   border-radius: 4px;
@@ -86,6 +87,7 @@
 }
 
 .control-select {
+  min-height: 44px;
   width: 100%;
   padding: 10px 12px;
   border-radius: 4px;

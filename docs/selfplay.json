@@ -1,0 +1,158 @@
+{
+  "engine": "src/utils/gameUtils.js",
+  "games": 400,
+  "hellGames": 40,
+  "ladder": {
+    "medium-vs-easy": {
+      "games": 400,
+      "aScore": 0.73625,
+      "aWins": 290,
+      "draws": 9,
+      "blackScore": 0.47875,
+      "plies": {
+        "min": 28,
+        "p10": 60,
+        "median": 60,
+        "p90": 60,
+        "max": 60
+      },
+      "margin": {
+        "median": 20,
+        "p90": 40
+      },
+      "openingEntropy": 7.262295582608904,
+      "distinctLines": 1,
+      "msPerGame": 1
+    },
+    "hard-vs-medium": {
+      "games": 400,
+      "aScore": 0.97375,
+      "aWins": 388,
+      "draws": 3,
+      "blackScore": 0.50125,
+      "plies": {
+        "min": 9,
+        "p10": 60,
+        "median": 60,
+        "p90": 60,
+        "max": 60
+      },
+      "margin": {
+        "median": 34,
+        "p90": 48
+      },
+      "openingEntropy": 6.44162391550519,
+      "distinctLines": 1,
+      "msPerGame": 9
+    },
+    "hell-vs-hard": {
+      "games": 40,
+      "aScore": 0.8125,
+      "aWins": 32,
+      "draws": 1,
+      "blackScore": 0.6125,
+      "plies": {
+        "min": 17,
+        "p10": 17,
+        "median": 60,
+        "p90": 60,
+        "max": 60
+      },
+      "margin": {
+        "median": 28,
+        "p90": 50
+      },
+      "openingEntropy": 3.6561983328100944,
+      "distinctLines": 0.925,
+      "msPerGame": 2794
+    }
+  },
+  "mirror": {
+    "easy": {
+      "games": 400,
+      "aScore": 0.5,
+      "aWins": 191,
+      "draws": 18,
+      "blackScore": 0.515,
+      "plies": {
+        "min": 60,
+        "p10": 60,
+        "median": 60,
+        "p90": 60,
+        "max": 60
+      },
+      "margin": {
+        "median": 12,
+        "p90": 32
+      },
+      "openingEntropy": 7.262295582608904,
+      "distinctLines": 1,
+      "msPerGame": 1
+    },
+    "medium": {
+      "games": 400,
+      "aScore": 0.50875,
+      "aWins": 198,
+      "draws": 11,
+      "blackScore": 0.48375,
+      "plies": {
+        "min": 13,
+        "p10": 60,
+        "median": 60,
+        "p90": 60,
+        "max": 60
+      },
+      "margin": {
+        "median": 26,
+        "p90": 48
+      },
+      "openingEntropy": 7.262295582608904,
+      "distinctLines": 1,
+      "msPerGame": 1
+    },
+    "hard": {
+      "games": 400,
+      "aScore": 0.485,
+      "aWins": 190,
+      "draws": 8,
+      "blackScore": 0.475,
+      "plies": {
+        "min": 19,
+        "p10": 60,
+        "median": 60,
+        "p90": 60,
+        "max": 60
+      },
+      "margin": {
+        "median": 20,
+        "p90": 38
+      },
+      "openingEntropy": 4.881307643003033,
+      "distinctLines": 0.99,
+      "msPerGame": 19
+    }
+  },
+  "vsEasy": {
+    "hell": {
+      "games": 40,
+      "aScore": 1,
+      "aWins": 40,
+      "draws": 0,
+      "blackScore": 0.5,
+      "plies": {
+        "min": 54,
+        "p10": 58,
+        "median": 60,
+        "p90": 60,
+        "max": 60
+      },
+      "margin": {
+        "median": 52,
+        "p90": 62
+      },
+      "openingEntropy": 4.365311532225102,
+      "distinctLines": 1,
+      "msPerGame": 3667
+    }
+  }
+}

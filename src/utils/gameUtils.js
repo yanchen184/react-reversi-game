@@ -1,6 +1,7 @@
 /**
  * 黑白棋遊戲邏輯工具函數
  */
+import { pick } from './rng.js';
 
 // 棋盤大小
 export const BOARD_SIZE = 8;
@@ -253,16 +254,14 @@ export function getGameResult(board) {
  * @param {string} aiColor - AI的棋子顏色
  * @returns {Object|null} 選擇的落子位置 {row, col} 或者 null（無法下子）
  */
-export function getAIMoveEasy(board, aiColor) {
+export function getAIMoveEasy(board, aiColor, rng = Math.random) {
   const validMoves = getValidMoves(board, aiColor);
   
   if (validMoves.length === 0) {
     return null;
   }
   
-  // 隨機選擇一個有效位置
-  const randomIndex = Math.floor(Math.random() * validMoves.length);
-  return validMoves[randomIndex];
+  return pick(validMoves, rng);
 }
 
 /**
@@ -271,7 +270,7 @@ export function getAIMoveEasy(board, aiColor) {
  * @param {string} aiColor - AI的棋子顏色
  * @returns {Object|null} 選擇的落子位置 {row, col} 或者 null（無法下子）
  */
-export function getAIMoveMedium(board, aiColor) {
+export function getAIMoveMedium(board, aiColor, rng = Math.random) {
   const validMoves = getValidMoves(board, aiColor);
   
   if (validMoves.length === 0) {
@@ -285,8 +284,7 @@ export function getAIMoveMedium(board, aiColor) {
   );
   
   if (corners.length > 0) {
-    const randomIndex = Math.floor(Math.random() * corners.length);
-    return corners[randomIndex];
+    return pick(corners, rng);
   }
   
   const edges = validMoves.filter(move => 
@@ -295,53 +293,76 @@ export function getAIMoveMedium(board, aiColor) {
   );
   
   if (edges.length > 0) {
-    const randomIndex = Math.floor(Math.random() * edges.length);
-    return edges[randomIndex];
+    return pick(edges, rng);
   }
   
-  // 如果沒有角落和邊緣，隨機選擇
-  const randomIndex = Math.floor(Math.random() * validMoves.length);
-  return validMoves[randomIndex];
+  return pick(validMoves, rng);
+}
+
+/** 經典位置權重表：角最高，角旁 X/C 格為負（下了會送角給對手）。 */
+const SQUARE_WEIGHTS = [
+  [100, -20, 10, 5, 5, 10, -20, 100],
+  [-20, -50, -2, -2, -2, -2, -50, -20],
+  [10, -2, 1, 1, 1, 1, -2, 10],
+  [5, -2, 1, 0, 0, 1, -2, 5],
+  [5, -2, 1, 0, 0, 1, -2, 5],
+  [10, -2, 1, 1, 1, 1, -2, 10],
+  [-20, -50, -2, -2, -2, -2, -50, -20],
+  [100, -20, 10, 5, 5, 10, -20, 100],
+];
+
+/** 角旁三格：角有子之後不再是送角的危險格。 */
+const SETTLED_CORNER_NEIGHBOR_WEIGHT = 5;
+
+function squareWeight(board, r, c) {
+  const weight = SQUARE_WEIGHTS[r][c];
+  if (weight >= 0) return weight;
+  const [cornerRow, cornerCol] = getAdjacentCorner(r, c);
+  const nearCorner = Math.abs(r - cornerRow) <= 1 && Math.abs(c - cornerCol) <= 1;
+  return nearCorner && board[cornerRow][cornerCol] !== EMPTY ? SETTLED_CORNER_NEIGHBOR_WEIGHT : weight;
+}
+
+function weightedScore(board, color) {
+  if (isGameOver(board)) return finalScore(board, color);
+  const opponent = getOpponentColor(color);
+  let score = 0;
+  for (let r = 0; r < BOARD_SIZE; r++) {
+    for (let c = 0; c < BOARD_SIZE; c++) {
+      if (board[r][c] === color) score += squareWeight(board, r, c);
+      else if (board[r][c] === opponent) score -= squareWeight(board, r, c);
+    }
+  }
+  return score;
+}
+
+/** 從分數相同的最佳步中依 rng 挑一步。 */
+function pickBest(scored, rng) {
+  const best = Math.max(...scored.map(({ score }) => score));
+  return pick(scored.filter(({ score }) => score === best), rng).move;
 }
 
 /**
- * 困難AI：評估每個可能的落子位置，選擇能夠翻轉最多對手棋子的位置
+ * 困難AI：兩層搜尋（自己一步＋對手最佳回應），以位置權重表評估。
  * @param {Array} board - 當前棋盤
  * @param {string} aiColor - AI的棋子顏色
+ * @param {() => number} rng - 平手時挑步用的亂數
  * @returns {Object|null} 選擇的落子位置 {row, col} 或者 null（無法下子）
  */
-export function getAIMoveHard(board, aiColor) {
+export function getAIMoveHard(board, aiColor, rng = Math.random) {
   const validMoves = getValidMoves(board, aiColor);
-  
-  if (validMoves.length === 0) {
-    return null;
-  }
-  
-  let bestMove = null;
-  let maxFlips = -1;
-  
-  for (const move of validMoves) {
-    const newBoard = makeMove(board, move.row, move.col, aiColor);
-    const { black, white } = countPieces(newBoard);
-    const flips = aiColor === BLACK ? black : white;
-    
-    // 優先考慮角落位置
-    let score = flips;
-    if ((move.row === 0 || move.row === BOARD_SIZE - 1) && 
-        (move.col === 0 || move.col === BOARD_SIZE - 1)) {
-      score += 100; // 角落權重
-    } else if (move.row === 0 || move.row === BOARD_SIZE - 1 || 
-               move.col === 0 || move.col === BOARD_SIZE - 1) {
-      score += 10;  // 邊緣權重
-    }
-    
-    if (score > maxFlips) {
-      maxFlips = score;
-      bestMove = move;
-    }
-  }
-  
-  return bestMove;
+  if (validMoves.length === 0) return null;
+  const opponent = getOpponentColor(aiColor);
+
+  const scored = validMoves.map((move) => {
+    const afterMine = makeMove(board, move.row, move.col, aiColor);
+    const replies = getValidMoves(afterMine, opponent);
+    if (replies.length === 0) return { move, score: weightedScore(afterMine, aiColor) };
+    const worst = Math.min(
+      ...replies.map((reply) => weightedScore(makeMove(afterMine, reply.row, reply.col, opponent), aiColor))
+    );
+    return { move, score: worst };
+  });
+  return pickBest(scored, rng);
 }
 
 /**
@@ -473,6 +494,15 @@ function getAdjacentCorner(row, col) {
   return [cornerRow, cornerCol];
 }
 
+/** 終局分數：勝負確定，遠大於任何啟發式評估值，同為勝局時子差越大越好。 */
+const WIN_SCORE = 1_000_000;
+function finalScore(board, aiColor) {
+  const { black, white } = countPieces(board);
+  const diff = aiColor === BLACK ? black - white : white - black;
+  if (diff === 0) return 0;
+  return Math.sign(diff) * WIN_SCORE + diff;
+}
+
 /**
  * 使用Minimax算法和Alpha-Beta剪枝尋找最佳走法
  * @param {Array} board - 當前棋盤
@@ -482,7 +512,10 @@ function getAdjacentCorner(row, col) {
  */
 function minimax(board, depth, isMaximizing, alpha, beta, currentPlayer, aiColor) {
   // 如果達到終止條件（遊戲結束或深度限制）
-  if (depth === 0 || isGameOver(board)) {
+  if (isGameOver(board)) {
+    return finalScore(board, aiColor);
+  }
+  if (depth === 0) {
     return advancedEvaluateBoard(board, aiColor);
   }
   
@@ -546,15 +579,12 @@ function minimax(board, depth, isMaximizing, alpha, beta, currentPlayer, aiColor
  * @param {string} aiColor - AI的棋子顏色
  * @returns {Object|null} 選擇的落子位置 {row, col} 或者 null（無法下子）
  */
-export function getAIMoveHell(board, aiColor) {
+export function getAIMoveHell(board, aiColor, rng = Math.random) {
   const validMoves = getValidMoves(board, aiColor);
   
   if (validMoves.length === 0) {
     return null;
   }
-  
-  let bestMove = null;
-  let bestScore = -Infinity;
   
   // 調整搜索深度（根據棋盤上的棋子數量）
   const { black, white } = countPieces(board);
@@ -580,26 +610,20 @@ export function getAIMoveHell(board, aiColor) {
   // 按初步評分排序，優先評估更有希望的移動
   scoredMoves.sort((a, b) => b.score - a.score);
   
-  // 對每個可能的移動進行Minimax搜索
-  for (const { move } of scoredMoves) {
-    const newBoard = makeMove(board, move.row, move.col, aiColor);
-    const score = minimax(
-      newBoard, 
-      searchDepth - 1, 
-      false, 
-      -Infinity, 
-      Infinity, 
-      getOpponentColor(aiColor), 
+  // 對每個可能的移動進行Minimax搜索，同分最佳步依 rng 挑一步
+  const results = scoredMoves.map(({ move }) => ({
+    move,
+    score: minimax(
+      makeMove(board, move.row, move.col, aiColor),
+      searchDepth - 1,
+      false,
+      -Infinity,
+      Infinity,
+      getOpponentColor(aiColor),
       aiColor
-    );
-    
-    if (score > bestScore) {
-      bestScore = score;
-      bestMove = move;
-    }
-  }
-  
-  return bestMove;
+    ),
+  }));
+  return pickBest(results, rng);
 }
 
 /**
