@@ -1,0 +1,45 @@
+{
+  "project": "desktop",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "entry": "card",
+  "lobby": "https://game.yanchen.app",
+  "game": "https://reversi.yanchen.app",
+  "account": "<redacted>",
+  "at": "2026-12-08T08:10:33.497Z",
+  "checks": {
+    "login": {
+      "lobbyName": "BJ驗收A-ib7qd",
+      "landed": "https://game.yanchen.app/"
+    },
+    "card": {
+      "status": "可遊玩"
+    },
+    "entry": {
+      "url": "https://reversi.yanchen.app/"
+    },
+    "identity": {
+      "playerName": "BJ驗收A-ib7qd",
+      "statsBefore": "戰績：0 局 0 勝 0 敗 0 和"
+    },
+    "fullGame": {
+      "clickedMoves": 30,
+      "moveResponse": {
+        "count": 30,
+        "minMs": 170,
+        "medianMs": 186,
+        "maxMs": 218
+      },
+      "outcome": "win",
+      "resultText": "你贏了",
+      "statsAfter": "戰績：1 局 1 勝 0 敗 0 和",
+      "noHorizontalScroll": true
+    },
+    "logout": {
+      "lobbySessionUser": null,
+      "lobbyShowsLogin": true
+    }
+  }
+}
