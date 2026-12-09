@@ -58,7 +58,9 @@ const LobbyMatch = () => {
         setStatus('signed-out');
         return;
       }
-      setData(onlyPlayingMatch(await fetchMe()));
+      const me = onlyPlayingMatch(await fetchMe());
+      if (DIFFICULTY_LABELS[me.match?.difficulty]) setDifficulty(me.match.difficulty);
+      setData(me);
       setStatus('signed-in');
     } catch (err) {
       setError(describeError(err));
@@ -113,6 +115,17 @@ const LobbyMatch = () => {
   const lastMove = pendingMove ?? (match ? lastPlacedMove(match.moves ?? []) : null);
   const turnText = pendingMove ? '電腦思考中…' : describeTurn(match?.moves ?? []);
 
+  const difficultyField = (
+    <label className="lobby-field">
+      電腦難度
+      <select data-testid="lobby-difficulty" value={difficulty} onChange={(event) => setDifficulty(event.target.value)} disabled={busy}>
+        {Object.entries(DIFFICULTY_LABELS).map(([value, label]) => (
+          <option key={value} value={value}>{label}</option>
+        ))}
+      </select>
+    </label>
+  );
+
   return (
     <section className="lobby-match" data-testid="lobby-match" data-status={status}>
       {status === 'loading' && <p className="lobby-note">正在確認大廳登入狀態…</p>}
@@ -148,36 +161,30 @@ const LobbyMatch = () => {
             </button>
           </div>
 
-          <div className="lobby-card lobby-controls">
-            <label className="lobby-field">
-              電腦難度
-              <select data-testid="lobby-difficulty" value={difficulty} onChange={(event) => setDifficulty(event.target.value)} disabled={busy}>
-                {Object.entries(DIFFICULTY_LABELS).map(([value, label]) => (
-                  <option key={value} value={value}>{label}</option>
-                ))}
-              </select>
-            </label>
-            <button type="button" className="lobby-primary" data-testid="lobby-new-game" onClick={() => run(() => startMatch(difficulty))} disabled={busy}>
-              {playing ? '放棄並開新局' : '開新局'}
-            </button>
-            {playing && (
-              <button type="button" className="lobby-secondary lobby-danger" data-testid="lobby-resign" onClick={() => run(() => resignMatch(match.id))} disabled={busy}>
-                認輸
-              </button>
-            )}
-          </div>
-
-          {match?.result && (
+          {match?.result ? (
             <div className="lobby-result-card" data-testid="lobby-result-card">
               <p className="lobby-result" data-testid="lobby-result" data-outcome={match.result.outcome}>
                 {match.result.resigned ? '你已認輸，' : ''}{OUTCOME_LABELS[match.result.outcome]}
               </p>
               <div className="lobby-result-actions">
-                <button type="button" className="lobby-primary" data-testid="lobby-rematch" onClick={() => run(() => startMatch(match.difficulty))} disabled={busy}>
-                  再來一局（{DIFFICULTY_LABELS[match.difficulty]}）
+                {difficultyField}
+                <button type="button" className="lobby-primary" data-testid="lobby-rematch" onClick={() => run(() => startMatch(difficulty))} disabled={busy}>
+                  再來一局（{DIFFICULTY_LABELS[difficulty]}）
                 </button>
                 <a className="lobby-secondary" data-testid="lobby-back" href={LOBBY_ORIGIN}>回大廳</a>
               </div>
+            </div>
+          ) : (
+            <div className="lobby-card lobby-controls">
+              {difficultyField}
+              <button type="button" className="lobby-primary" data-testid="lobby-new-game" onClick={() => run(() => startMatch(difficulty))} disabled={busy}>
+                {playing ? '放棄並開新局' : '開新局'}
+              </button>
+              {playing && (
+                <button type="button" className="lobby-secondary lobby-danger" data-testid="lobby-resign" onClick={() => run(() => resignMatch(match.id))} disabled={busy}>
+                  認輸
+                </button>
+              )}
             </div>
           )}
 

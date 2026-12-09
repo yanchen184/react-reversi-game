@@ -1,14 +1,14 @@
 {
-  "run": "mxdgp0s8-desktop",
+  "run": "mxfqivbl-desktop",
   "project": "desktop",
   "viewport": {
-    "width": 1280,
+    "width": 1440,
     "height": 900
   },
   "lobby": {
     "origin": "http://localhost:18799",
     "source": "game-lobby（wrangler dev）",
-    "commit": "636eb2101f74f9e84df18d80e7660796c1d8c833"
+    "commit": "6d4b46cc3a464e93d6e59824da098f8812043a98"
   },
   "api": {
     "origin": "http://localhost:18793",
@@ -24,8 +24,21 @@
       "lobbySession": "阿明",
       "playerName": "阿明"
     },
+    "thinkingState": {
+      "text": "電腦思考中…",
+      "resignDisabled": true,
+      "validMovesWhileBusy": 0
+    },
+    "turnFeedback": {
+      "aiCoord": "C3",
+      "lastMoveMarked": true,
+      "smallTargets": [],
+      "cellSize": 85,
+      "boardBottom": 831,
+      "viewportHeight": 900
+    },
     "reloadKeepsMatch": {
-      "matchId": "57c0eba5-21fd-4008-9179-72bf25663c54",
+      "matchId": "94829d19-bf12-4423-845f-176db6683f07",
       "moves": 2,
       "same": true
     },
@@ -43,24 +56,25 @@
         }
       },
       "nameFromRequestIgnored": {
-        "id": "3f199178-f7e1-4fbb-bb1b-0de330aeb9fc",
+        "id": "66fd26c3-06d2-4265-81c2-1c1b8da16368",
         "name": "小美"
       },
       "ownerMatchUnchanged": true
     },
     "fullGame": {
-      "clickedMoves": 30,
+      "finishedBoardBottom": 828,
+      "clickedMoves": 31,
       "moveResponse": {
-        "count": 29,
-        "minMs": 52,
+        "count": 30,
+        "minMs": 50,
         "medianMs": 60,
-        "maxMs": 78
+        "maxMs": 67
       },
       "result": {
         "winner": "white",
         "outcome": "loss",
-        "black": 22,
-        "white": 42,
+        "black": 29,
+        "white": 35,
         "resigned": false
       },
       "stats": {
@@ -151,16 +165,16 @@
     },
     "hellInWorker": {
       "moveResponse": {
-        "count": 29,
-        "minMs": 27,
-        "medianMs": 50,
-        "maxMs": 162
+        "count": 30,
+        "minMs": 24,
+        "medianMs": 51,
+        "maxMs": 128
       },
       "result": {
         "winner": "white",
         "outcome": "loss",
-        "black": 6,
-        "white": 58,
+        "black": 8,
+        "white": 56,
         "resigned": false
       }
     }

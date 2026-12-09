@@ -244,10 +244,15 @@ test('LOBBY-UI 黑白棋大廳帳號：登入、完整對局、身分權限、�
   await expect(page.getByTestId('lobby-rematch')).toBeVisible();
   await expect(page.getByTestId('lobby-back')).toHaveAttribute('href', LOBBY_ORIGIN);
   await expect(page.getByTestId('lobby-turn')).toHaveCount(0);
+  // 終局只留一張結果卡（含難度與再來一局），棋盤仍在第一屏
+  await expect(page.getByTestId('lobby-new-game')).toHaveCount(0);
+  await expect(page.getByTestId('lobby-result-card').getByTestId('lobby-difficulty')).toBeVisible();
+  const finishedBoardBottom = await page.locator('.lobby-board .board').evaluate((el) => Math.ceil(el.getBoundingClientRect().bottom));
+  expect(finishedBoardBottom).toBeLessThanOrEqual(viewport.height);
   await shot(page, '08-game-finished');
   const finishedMove = await apiCall(page, '/api/matches/current/moves', { authorization: `Bearer ${await ticketOf(page)}`, method: 'POST', body: { matchId, row: 0, col: 0 } });
   expect(finishedMove).toMatchObject({ status: 409, body: { error: '這局已經結束' } });
-  checks.fullGame = { clickedMoves: timings.length + 1, moveResponse: summary(timings), result: finished.body.match.result, stats: finished.body.stats, moveAfterEnd: finishedMove, noHorizontalScroll: await noHorizontalScroll(page) };
+  checks.fullGame = { finishedBoardBottom, clickedMoves: timings.length + 1, moveResponse: summary(timings), result: finished.body.match.result, stats: finished.body.stats, moveAfterEnd: finishedMove, noHorizontalScroll: await noHorizontalScroll(page) };
   expect(checks.fullGame.noHorizontalScroll).toBe(true);
 
   // 5. 結算卡「再來一局」沿用同難度開新局，開局後認輸，記一敗
