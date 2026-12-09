@@ -13,6 +13,10 @@
 - **WHEN** 開新局
 - **THEN** 黑方可下 C4、D3、E6、F5
 
+#### Scenario: 規則書範例第二手（RULE-14）
+- **WHEN** 開局後黑下 C4
+- **THEN** D4 翻成黑子，白方可下 C3、E3、C5
+
 ### Requirement: 合法步與翻子
 落子 SHALL 至少夾住一顆對方棋子，並翻轉八個方向所有被夾住的棋子。
 
@@ -55,7 +59,7 @@
 
 | 條件 | 測試 | 狀態 |
 |---|---|---|
-| RULE-1～RULE-6 | `src/__tests__/rules.test.js` | 通過 |
+| RULE-1～RULE-6、RULE-14 | `src/__tests__/rules.test.js` | 通過 |
 | RULE-7～RULE-13、INV-1～INV-5 | `src/__tests__/invariants.test.js` | 通過 |
 
 與世界奧賽羅聯盟（WOF）規則書的差異：
@@ -65,3 +69,18 @@
 | 計分 | 提前結束時，空格算給勝方 | 只數棋盤上的子 | 勝負不變，比分較小 |
 | 計時 | 每方 30 分鐘 | 不計時 | 無 |
 | 跳過 | 有合法步不得跳過 | 同 | 無 |
+
+### 規則來源與逐條對照
+
+來源：WOF 官方規則 <https://www.worldothello.org/about/about-othello/othello-rules/official-rules/english>，2026-12-09 讀取。該頁文字缺第 3 條，以下不對照第 3 條。
+
+| WOF 條文 | 內容 | 本實作的證據 |
+|---|---|---|
+| 1 | 黑先，開局四子 | RULE-1 |
+| 2 | 無子可下才跳過，有合法步不得放棄 | RULE-5；本機對戰只在 `mustPass` 時顯示跳過（`src/components/Game.jsx`）；大廳對局由伺服器自動跳過（`server/src/match.js`） |
+| 4 | 不能越過自己的子 | RULE-11 |
+| 5 | 只翻落子那條直線上的子 | RULE-3、RULE-8 |
+| 6 | 所有被夾住的子都要翻 | RULE-3、INV-3 |
+| 7 | 落下的子不能移動 | INV-2（只翻對手的子、不改原盤） |
+| 8 | 雙方都不能下即結束，多者勝，可能不滿 64 格 | RULE-6、RULE-12、RULE-13 |
+| 範例 | 黑第一手 C4、D3、E6、F5；黑下 C4 後白可下 C3、E3、C5 | RULE-1、RULE-14 |

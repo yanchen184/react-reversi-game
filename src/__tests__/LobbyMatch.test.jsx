@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import LobbyMatch from '../components/LobbyMatch';
-import { fetchMe } from '../lobby/lobbyClient';
+import { fetchMe, resignMatch, startMatch } from '../lobby/lobbyClient';
 import { initializeBoard } from '../utils/gameUtils';
 
 vi.mock('../lobby/lobbyClient', () => ({
@@ -33,4 +33,21 @@ test('進行中的對局重新進入時照常接續', async () => {
   expect(await screen.findByTestId('lobby-board')).toHaveAttribute('data-match-status', 'playing');
   expect(screen.queryByTestId('lobby-board-preview')).not.toBeInTheDocument();
   expect(screen.getByTestId('lobby-resign')).toBeInTheDocument();
+});
+
+test('對局結束時，結果卡併入難度選單，再來一局依所選難度開局，不另顯示開新局卡', async () => {
+  const board = initializeBoard();
+  fetchMe.mockResolvedValue(me({ id: 'm3', status: 'playing', difficulty: 'easy', board, moves: [] }));
+  resignMatch.mockResolvedValue(me({ id: 'm3', status: 'finished', difficulty: 'easy', board, moves: [], result: { outcome: 'loss', resigned: true } }));
+  startMatch.mockResolvedValue(me({ id: 'm4', status: 'playing', difficulty: 'hard', board, moves: [] }));
+  render(<LobbyMatch />);
+  fireEvent.click(await screen.findByTestId('lobby-resign'));
+  const card = await screen.findByTestId('lobby-result-card');
+  expect(screen.queryByTestId('lobby-new-game')).not.toBeInTheDocument();
+  expect(within(card).getByTestId('lobby-difficulty')).toBeInTheDocument();
+  fireEvent.change(within(card).getByTestId('lobby-difficulty'), { target: { value: 'hard' } });
+  expect(screen.getByTestId('lobby-rematch')).toHaveTextContent('再來一局（困難）');
+  fireEvent.click(screen.getByTestId('lobby-rematch'));
+  expect(startMatch).toHaveBeenCalledWith('hard');
+  expect(await screen.findByTestId('lobby-board')).toHaveAttribute('data-match-status', 'playing');
 });

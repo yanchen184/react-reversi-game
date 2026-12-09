@@ -215,8 +215,17 @@
     font-size: 0.95rem;
   }
 
+  /* 結束時結果與難度同一列、按鈕第二列，棋盤才留在第一屏 */
   .lobby-result-card {
-    padding: 10px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 12px;
+    padding: 8px 10px;
+  }
+
+  .lobby-result-card .lobby-result-actions {
+    display: contents;
   }
 }
 

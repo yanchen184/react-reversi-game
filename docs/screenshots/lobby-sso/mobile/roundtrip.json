@@ -1,5 +1,5 @@
 {
-  "run": "mxdgpbrl-mobile",
+  "run": "mxfqj6ul-mobile",
   "project": "mobile",
   "viewport": {
     "width": 390,
@@ -8,7 +8,7 @@
   "lobby": {
     "origin": "http://localhost:18799",
     "source": "game-lobby（wrangler dev）",
-    "commit": "636eb2101f74f9e84df18d80e7660796c1d8c833"
+    "commit": "6d4b46cc3a464e93d6e59824da098f8812043a98"
   },
   "api": {
     "origin": "http://localhost:18793",
@@ -24,8 +24,21 @@
       "lobbySession": "阿明",
       "playerName": "阿明"
     },
+    "thinkingState": {
+      "text": "電腦思考中…",
+      "resignDisabled": true,
+      "validMovesWhileBusy": 0
+    },
+    "turnFeedback": {
+      "aiCoord": "E3",
+      "lastMoveMarked": true,
+      "smallTargets": [],
+      "cellSize": 45,
+      "boardBottom": 764,
+      "viewportHeight": 844
+    },
     "reloadKeepsMatch": {
-      "matchId": "27ec6611-a3ac-4bd7-a37b-8c7e6540eba6",
+      "matchId": "cea8e26e-cac9-4a72-b16a-a7f072bf832c",
       "moves": 2,
       "same": true
     },
@@ -43,24 +56,25 @@
         }
       },
       "nameFromRequestIgnored": {
-        "id": "cea7e487-f5b0-4dd4-bb11-cace49d7761e",
+        "id": "e4d3d93c-235a-4161-8e5a-56dd9d985658",
         "name": "小美"
       },
       "ownerMatchUnchanged": true
     },
     "fullGame": {
+      "finishedBoardBottom": 790,
       "clickedMoves": 30,
       "moveResponse": {
         "count": 29,
         "minMs": 56,
-        "medianMs": 78,
-        "maxMs": 80
+        "medianMs": 77,
+        "maxMs": 92
       },
       "result": {
         "winner": "black",
         "outcome": "win",
-        "black": 33,
-        "white": 31,
+        "black": 44,
+        "white": 20,
         "resigned": false
       },
       "stats": {

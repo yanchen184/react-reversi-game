@@ -62,3 +62,10 @@ test('RULE-6 雙方無子可下即結束，多子者勝，同數平手', () => {
   expect(end('B.....WW')).toEqual([true, WHITE]);
   expect(end('B......W')).toEqual([true, 'tie']);
 });
+
+test('RULE-14 WOF 規則書範例：黑下 C4 翻 D4，白可下 C3、E3、C5', () => {
+  const afterC4 = game.makeMove(game.initializeBoard(), 3, 2, BLACK);
+  expect(afterC4[3][3]).toBe(BLACK);
+  expect(game.countPieces(afterC4)).toEqual({ black: 4, white: 1 });
+  expect(squares(game.getValidMoves(afterC4, WHITE))).toEqual(['C3', 'C5', 'E3']);
+});
